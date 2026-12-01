@@ -7,7 +7,6 @@
 const contenido = document.getElementById("rec-contenido");
 const TOKEN = new URLSearchParams(location.search).get("r") || "";
 const EMPRESA_RNC = "1-32-57433-8";
-const WHATSAPP = typeof WHATSAPP_NEGOCIO !== "undefined" ? WHATSAPP_NEGOCIO : "";
 
 const TIPOS_FISCALES = {
   credito_fiscal: "Crédito fiscal",
@@ -60,8 +59,7 @@ function pantallaError() {
   contenido.innerHTML = `
     <div class="rec-fiscal">
       <h2>No encontramos este recibo</h2>
-      <p>Revisa que el enlace esté completo. Si sigue sin abrir, escríbenos y te lo reenviamos.</p>
-      ${WHATSAPP ? `<a class="boton-primario" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;">Escribir por WhatsApp</a>` : ""}
+      <p>Revisa que el enlace esté completo. Si sigue sin abrir, pídele a tu asesora que te lo reenvíe.</p>
     </div>`;
 }
 
@@ -77,7 +75,7 @@ function hojaDelRecibo(r) {
       <div class="rec-cab">
         <div class="rec-marca">
           <img src="assets/logo-correo.png" alt="Tu Viaje Legal 360" width="440" height="397" />
-          <div class="rec-gris">RNC ${EMPRESA_RNC}<br>Santo Domingo, RD<br>tuviajelegal.com${WHATSAPP ? `<br>WhatsApp ${escapar(WHATSAPP.replace(/^1?(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3"))}` : ""}</div>
+          <div class="rec-gris">RNC ${EMPRESA_RNC}<br>Santo Domingo, RD<br>tuviajelegal.com</div>
         </div>
         <div class="rec-der">
           <div class="rec-titulo">Recibo de pago</div>
@@ -117,7 +115,7 @@ function bloqueFiscal(r) {
           <div class="rec-estado-icono listo" aria-hidden="true">✓</div>
           <div>
             <h2>Tu factura fiscal está lista</h2>
-            <p>${escapar(TIPOS_FISCALES[f.tipo] || "")} · e-NCF ${escapar(f.encf)}. También te la enviamos a ${escapar(f.email)}.</p>
+            <p>${escapar(TIPOS_FISCALES[f.tipo] || "")}. También te la enviamos a ${escapar(f.email)}.</p>
           </div>
         </div>
         <button class="boton-primario" type="button" id="rec-descargar">Descargar factura</button>
