@@ -320,14 +320,27 @@ async function abrirReunionCliente(token) {
     };
     await abrirReunionDiaria(document.getElementById("reunion-diaria"), datos, (motivo) => {
       if (motivo === "tiempo") mostrarFinDeCita();
+      else if (motivo === "error") mostrarReunionNoDisponible();
       else mostrarEstadoCita();
     });
   } catch (e) {
     console.error(e);
     if (String(e.message) === "reunion_finalizada") { mostrarFinDeCita(); return; }
-    c.innerHTML = `<h1>La reunión todavía no está disponible</h1><p class="subtitulo">Intenta entrar de nuevo cerca de la hora de tu cita.</p><button class="boton-secundario" id="btn-volver-estado">Volver</button>`;
-    document.getElementById("btn-volver-estado").onclick = mostrarEstadoCita;
+    mostrarReunionNoDisponible(e.abreEn, String(e.message));
   }
+}
+
+function mostrarReunionNoDisponible(abreEn, codigo) {
+  const c = document.getElementById("contenido");
+  const volver = `<button class="boton-secundario" id="btn-volver-estado">Volver</button>`;
+  if (abreEn) {
+    c.innerHTML = `<h1>Tu videollamada todavía no abre</h1><p class="subtitulo">Se abre el ${cuandoAbreLaSala(abreEn)} (hora de República Dominicana), una hora antes de tu cita. Vuelve a entrar desde aquí a esa hora.</p>${volver}`;
+  } else if (codigo === "reunion_no_disponible") {
+    c.innerHTML = `<h1>La reunión todavía no está disponible</h1><p class="subtitulo">Intenta entrar de nuevo cerca de la hora de tu cita.</p>${volver}`;
+  } else {
+    c.innerHTML = `<h1>No pudimos conectarte</h1><p class="subtitulo">Revisa tu conexión a internet e inténtalo de nuevo. Si sigue sin abrir, escríbenos.</p>${volver}`;
+  }
+  document.getElementById("btn-volver-estado").onclick = mostrarEstadoCita;
 }
 
 // Cuando la llamada se corta porque se cumplió la hora.

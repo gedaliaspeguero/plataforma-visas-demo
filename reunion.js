@@ -120,11 +120,21 @@ async function abrirReunionDiaria(contenedor, datos, alSalir) {
     iframeStyle: { width: "100%", height: "100%", border: "0", borderRadius: "8px" },
   });
   llamadaDaily = llamada;
-  llamada.on("left-meeting", async () => {
+  let cerrada = false;
+  const cerrarCon = async (motivo) => {
+    if (cerrada) return;
+    cerrada = true;
     detenerRelojReunion();
     await llamada.destroy();
     if (llamadaDaily === llamada) llamadaDaily = null;
-    alSalir?.(reunionTerminoPorTiempo(datos) ? "tiempo" : undefined);
+    alSalir?.(motivo);
+  };
+  llamada.on("left-meeting", () => cerrarCon(reunionTerminoPorTiempo(datos) ? "tiempo" : undefined));
+  // Un error fatal de Daily (sala cerrada, pase vencido, sin conexión) cerraba
+  // la llamada sin decir nada: ahora quien la abrió muestra un aviso.
+  llamada.on("error", (evento) => {
+    console.warn("Daily:", evento?.errorMsg);
+    cerrarCon(reunionTerminoPorTiempo(datos) ? "tiempo" : "error");
   });
   iniciarRelojReunion(contenedor, datos);
   try {

@@ -37,11 +37,12 @@ async function entrar() {
     };
     await abrirReunionDiaria(document.getElementById("reunion-diaria"), datos, (motivo) => {
       if (motivo === "tiempo") mostrarError("reunion_finalizada");
+      else if (motivo === "error") mostrarError("no_pudimos_conectar");
       else pantallaInicial();
     });
   } catch (e) {
     console.error(e);
-    mostrarError(String(e.message));
+    mostrarError(String(e.message), e.abreEn);
   }
 }
 
@@ -64,6 +65,11 @@ const MENSAJES_ERROR = {
     detalle: "Fue un problema momentáneo de nuestro lado. Vuelve a intentar en unos segundos.",
     reintentar: true
   },
+  reunion_no_abierta: {
+    titulo: "La reunión todavía no abre",
+    detalle: "Se abre una hora antes de la cita. Vuelve a entrar con este mismo enlace a esa hora.",
+    reintentar: true
+  },
   reunion_no_disponible: {
     titulo: "La reunión todavía no está disponible",
     detalle: "Se abre una hora antes de la cita. Si ya pasó esa hora, pídele el enlace de nuevo a quien te invitó.",
@@ -71,9 +77,11 @@ const MENSAJES_ERROR = {
   }
 };
 
-function mostrarError(codigo) {
+function mostrarError(codigo, abreEn) {
   const c = document.getElementById("contenido");
-  const info = MENSAJES_ERROR[codigo] ?? {
+  const info = codigo === "reunion_no_abierta" && abreEn
+    ? { ...MENSAJES_ERROR.reunion_no_abierta, detalle: `Se abre el ${cuandoAbreLaSala(abreEn)} (hora de República Dominicana), una hora antes de la cita. Vuelve a entrar con este mismo enlace a esa hora.` }
+    : MENSAJES_ERROR[codigo] ?? {
     titulo: "No pudimos conectarte",
     detalle: "Revisa tu conexión a internet y vuelve a intentar.",
     reintentar: true

@@ -183,6 +183,21 @@ async function avisarFormularioListo(token) {
   return enviado;
 }
 
+// El error trae, si la sala aún no abre, la hora en que abre.
+function errorDeReunion(datos) {
+  const error = new Error(datos?.error || "reunion_no_disponible");
+  error.abreEn = datos?.abre_en || null;
+  return error;
+}
+
+// "lunes 7 de diciembre a las 4:30 PM", siempre en hora de RD.
+function cuandoAbreLaSala(segundos) {
+  const fecha = new Date(segundos * 1000);
+  const dia = new Intl.DateTimeFormat("es-DO", { timeZone: "America/Santo_Domingo", weekday: "long", day: "numeric", month: "long" }).format(fecha).replace(",", "");
+  const hora = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santo_Domingo", hour: "numeric", minute: "2-digit" }).format(fecha);
+  return `${dia} a las ${hora}`;
+}
+
 async function entrarReunionCliente(token) {
   const respuesta = await fetch(`${SUPABASE_FUNCTIONS_URL}/visas-reunion-daily`, {
     method: "POST",
@@ -190,7 +205,7 @@ async function entrarReunionCliente(token) {
     body: JSON.stringify({ accion: "cliente", token }),
   });
   const datos = await respuesta.json();
-  if (!respuesta.ok) throw new Error(datos?.error || "reunion_no_disponible");
+  if (!respuesta.ok) throw errorDeReunion(datos);
   return datos;
 }
 
@@ -201,7 +216,7 @@ async function entrarReunionInvitado(token) {
     body: JSON.stringify({ accion: "invitado", token }),
   });
   const datos = await respuesta.json();
-  if (!respuesta.ok) throw new Error(datos?.error || "reunion_no_disponible");
+  if (!respuesta.ok) throw errorDeReunion(datos);
   return datos;
 }
 
