@@ -116,6 +116,7 @@ function pintar(d) {
   const pendientes = d.pedidos.filter((p) => p.estado === "pendiente");
   const otros = d.pedidos.filter((p) => p.estado !== "pendiente");
   const pagos = d.citas.filter((c) => c.servicio === "proceso" && c.total);
+  const recibos = d.recibos || [];
 
   contenido.innerHTML = `
     <div class="exp-cabeza">
@@ -154,13 +155,14 @@ function pintar(d) {
         <input type="file" accept="application/pdf,image/*" data-subir="" hidden /></label>
     </section>
 
-    ${pagos.length ? `
+    ${pagos.length || recibos.length ? `
     <section class="exp-bloque">
       <h2>Tus pagos</h2>
       ${pagos.map((c) => {
         const falta = Math.max(0, Number(c.total) - Number(c.pagado || 0));
         return `<div class="exp-pago"><span>${escapar(c.tramite)}</span><b>${dinero(c.pagado, c.moneda)} de ${dinero(c.total, c.moneda)}</b>${falta ? `<small>Falta ${dinero(falta, c.moneda)}. El trámite se envía cuando el pago esté completo.</small>` : `<small>Pago completo</small>`}</div>`;
       }).join("")}
+      ${recibos.length ? `<div class="exp-recibos">${recibos.map((p) => `<a class="exp-cita" href="${escapar(p.enlace)}"><span>Recibo ${escapar(p.numero)} · ${dinero(p.monto, p.moneda)}</span><small>${new Date(p.fecha).toLocaleDateString("es-DO")} · Ver recibo o pedir factura fiscal</small></a>`).join("")}</div>` : ""}
     </section>` : ""}
 
     ${d.citas.length ? `

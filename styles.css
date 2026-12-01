@@ -1481,3 +1481,57 @@ a.boton-secundario { margin-top: 10px; }
 .exps-en-cita p { margin: 4px 0 10px; font-size: 13.5px; color: var(--text-muted); }
 .exps-en-cita-fila { display: grid; gap: 8px; }
 .exps-en-cita-fila .boton-secundario { margin: 0; }
+
+/* ---- recibos en la cita ---- */
+.recibos-cita { margin-top: 12px; padding: 14px; border-radius: 12px; background: #f4f4f8; }
+.recibos-cita .agenda-subtitulo { margin: 0 0 6px; }
+.recibos-cita-fila { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.recibos-cita-fila:first-of-type { border-top: none; }
+.recibos-cita-fila small { display: block; color: var(--text-muted); font-size: 12.5px; }
+.recibos-cita-acciones { display: flex; gap: 14px; flex: none; }
+.recibos-cita-acciones .boton-texto, .fact-hecha-acciones .boton-texto { min-height: 36px; padding: 0; border: none; background: none; color: var(--coral-dark); font: inherit; font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+
+/* ---- facturación (portal de la contable) ---- */
+.fact-vista { max-width: 760px; }
+.fact-titulo { display: flex; align-items: center; gap: 8px; margin-top: 0; }
+.fact-cuenta { display: inline-block; min-width: 24px; padding: 1px 8px; border-radius: 999px; background: #b3141c; color: #fff; font-size: 13px; text-align: center; }
+.fact-ayuda a { color: var(--coral-dark); font-weight: 700; }
+.fact-tarjeta { margin-bottom: 16px; padding: 16px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.fact-tarjeta-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.fact-cliente { font-size: 17px; font-weight: 700; }
+.fact-meta { font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+.fact-nueva { display: inline-block; margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: #b3141c; color: #fff; font-size: 11.5px; vertical-align: 2px; }
+.fact-tipo { flex: none; padding: 4px 10px; border-radius: 999px; background: #e6e8f4; color: #1c2149; font-size: 12.5px; font-weight: 700; }
+.fact-datos { border-top: 1px solid var(--border); }
+.fact-dato { display: grid; grid-template-columns: 170px 1fr auto; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14.5px; }
+.fact-dato span { color: var(--text-muted); font-size: 13px; }
+.fact-dato b { overflow-wrap: anywhere; font-weight: 600; }
+.fact-dato.destacado b { font-size: 16px; }
+.fact-copiar { min-width: 76px; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: 9px; background: var(--card); color: #1c2149; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.fact-pago { margin: 10px 0 12px; font-size: 13px; color: var(--text-muted); }
+.fact-dgii { margin: 0 0 14px; text-align: center; text-decoration: none; color: #1c2149; }
+.fact-form .campo-formulario input[type=file] { padding: 10px; }
+.fact-hechas { margin: 6px 0 22px; }
+.fact-hechas summary { color: var(--text-muted); font-weight: 700; cursor: pointer; min-height: 40px; display: flex; align-items: center; }
+.fact-hecha { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
+.fact-hecha-acciones { display: flex; gap: 14px; flex: none; }
+.fact-recibos { margin-top: 26px; padding-top: 6px; border-top: 2px solid var(--border); }
+.fact-recibos-barra { display: flex; align-items: flex-end; gap: 12px; }
+.fact-recibos-barra .campo-formulario { margin: 0; flex: 1; max-width: 220px; }
+.fact-recibos-barra input { width: 100%; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font: inherit; background: var(--card); }
+.fact-recibos-barra .boton-secundario { width: auto; margin: 0; padding: 12px 18px; color: #1c2149; }
+.fact-resumen-linea { margin: 14px 0 8px; font-size: 14.5px; }
+.fact-tabla-fila { display: grid; grid-template-columns: 130px 1fr 120px 150px; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+.fact-tabla-fila span:nth-child(3) { text-align: right; font-variant-numeric: tabular-nums; }
+.fact-tabla-fila span:nth-child(4) { color: var(--text-muted); overflow-wrap: anywhere; }
+.fact-tabla-fila.correccion { color: var(--text-muted); font-style: italic; }
+@media (max-width: 640px) {
+  .fact-dato { grid-template-columns: 1fr auto; }
+  .fact-dato span { grid-column: 1 / -1; }
+  .fact-tabla-fila { grid-template-columns: 1fr auto; }
+  .fact-tabla-fila span:nth-child(1) { grid-column: 1 / -1; color: var(--text-muted); font-size: 12.5px; }
+  .fact-tabla-fila span:nth-child(4) { grid-column: 1 / -1; }
+  .fact-recibos-barra { flex-wrap: wrap; }
+  .fact-recibos-barra .campo-formulario { max-width: none; flex-basis: 100%; }
+  .fact-recibos-barra .boton-secundario { width: 100%; }
+}
