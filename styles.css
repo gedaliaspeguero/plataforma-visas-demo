@@ -1536,3 +1536,7 @@ a.boton-secundario { margin-top: 10px; }
   .fact-recibos-barra .boton-secundario { width: 100%; }
 }
 .fact-pista { margin-top: -3px; font-size: 12.5px; font-weight: 400; color: var(--text-muted); }
+.fact-acceso { margin-bottom: 22px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.fact-acceso-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.fact-acceso-cabeza .fact-dgii { width: auto; margin: 0; padding: 10px 16px; }
+.fact-acceso .fact-dato:last-child { border-bottom: 0; }
