@@ -14,7 +14,8 @@ const TIPOS_FISCALES = {
   gubernamental: "Gubernamental",
   especial: "Régimen especial",
 };
-const SERVICIOS = { consulta: "Consulta", proceso: "Proceso completo" };
+// "orientacion" es como la web guarda la consulta: el recibo dice "Consulta".
+const SERVICIOS = { orientacion: "Consulta", consulta: "Consulta", proceso: "Proceso completo" };
 
 function escapar(texto) {
   return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

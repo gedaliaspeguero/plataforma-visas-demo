@@ -1,0 +1,72 @@
+/* ds160.css — formulario DS-160 del cliente. Formal: blanco, azul marino de la
+   marca y una barra de avance simple. Una pregunta por pantalla. */
+
+:root {
+  --marino: #1c2149;
+  --marino-suave: #e8eaf3;
+  --rojo: #b3141c;
+  --tinta: #15172a;
+  --suave: #5b6072;
+  --linea: #dcdfe8;
+  --fondo: #f5f6f9;
+  --blanco: #ffffff;
+  --verde: #1f6b3a;
+  --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--fondo); color: var(--tinta); font: 16px/1.5 var(--sans); }
+
+.ds-barra { display: flex; align-items: center; gap: 10px; padding: 12px max(16px, env(safe-area-inset-left, 0px)); background: var(--marino); color: #fff; }
+.ds-barra img { width: auto; height: 32px; }
+.ds-barra span { font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.ds-barra small { margin-left: auto; font-size: 12.5px; opacity: 0.8; }
+
+.ds-pantalla { max-width: 600px; margin: 0 auto; padding: 24px 18px 48px; }
+.ds-suave { color: var(--suave); }
+
+.ds-aviso { margin: 0 0 22px; padding: 12px 14px; border-left: 3px solid var(--marino); background: var(--marino-suave); font-size: 14px; color: var(--marino); border-radius: 0; }
+
+.ds-cabeza { margin-bottom: 18px; }
+.ds-seccion { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: var(--suave); }
+.ds-avance { height: 4px; margin-top: 8px; background: var(--linea); border-radius: 2px; overflow: hidden; }
+.ds-avance div { height: 100%; background: var(--marino); transition: width 0.25s ease; }
+
+h1 { margin: 0 0 8px; font-family: var(--serif); font-size: 26px; line-height: 1.25; font-weight: 600; color: var(--marino); text-wrap: balance; }
+.ds-ayuda { margin: 0 0 18px; color: var(--suave); font-size: 15px; }
+
+.ds-opciones { display: grid; gap: 10px; margin-top: 18px; }
+.ds-opcion {
+  width: 100%; min-height: 54px; padding: 14px 16px; border: 1.5px solid var(--linea); border-radius: 10px;
+  background: var(--blanco); color: var(--tinta); font: 600 16px var(--sans); text-align: left; cursor: pointer;
+}
+.ds-opcion:hover { border-color: var(--marino); }
+.ds-opcion.elegida { border-color: var(--marino); background: var(--marino-suave); color: var(--marino); }
+.ds-sino { grid-template-columns: 1fr 1fr; }
+.ds-sino .ds-opcion { text-align: center; }
+
+.ds-campo { width: 100%; margin-top: 16px; padding: 14px 16px; border: 1.5px solid var(--linea); border-radius: 10px; background: var(--blanco); color: var(--tinta); font: 16px var(--sans); }
+textarea.ds-campo { min-height: 120px; resize: vertical; }
+.ds-campo:focus, .ds-opcion:focus-visible, .ds-boton:focus-visible { outline: 2px solid var(--marino); outline-offset: 2px; }
+.ds-detalle-etiqueta { display: block; margin-top: 18px; font-weight: 700; color: var(--marino); }
+
+.ds-acciones { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 24px; }
+.ds-boton { min-height: 50px; padding: 0 26px; border: 0; border-radius: 10px; background: var(--marino); color: #fff; font: 700 16px var(--sans); cursor: pointer; }
+.ds-boton:disabled { opacity: 0.6; cursor: default; }
+.ds-boton.ancho { width: 100%; }
+.ds-boton.rojo { background: var(--rojo); }
+.ds-texto { min-height: 44px; padding: 0; border: 0; background: none; color: var(--suave); font: 600 15px var(--sans); cursor: pointer; }
+.ds-texto.subrayado { text-decoration: underline; }
+.ds-error { margin: 10px 0 0; color: var(--rojo); font-weight: 600; font-size: 14.5px; }
+
+.ds-tarjeta { padding: 18px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); }
+.ds-lista-secciones { margin: 18px 0; padding: 0; list-style: none; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); }
+.ds-lista-secciones li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border-top: 1px solid var(--linea); }
+.ds-lista-secciones li:first-child { border-top: 0; }
+.ds-lista-secciones small { color: var(--suave); }
+.ds-ok { color: var(--verde); font-weight: 700; }
+.ds-falta { color: var(--rojo); font-weight: 700; }
+.ds-sello { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 14px; border-radius: 50%; background: var(--marino); color: #fff; font-size: 28px; }
+
+@media (prefers-reduced-motion: reduce) { .ds-avance div { transition: none; } }

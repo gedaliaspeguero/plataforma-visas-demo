@@ -1551,3 +1551,28 @@ a.boton-secundario { margin-top: 10px; }
 .comprobante-oferta .boton-secundario { margin: 0; text-align: center; cursor: pointer; }
 .comprobante-oferta .comprobante-listo { color: #1f6b3a; border-color: #b9dfc6; }
 .sol-verificado { margin: 4px 0 12px; font-weight: 600; }
+
+/* ---- DS-160 (panel) ---- */
+.ds-vista { max-width: 860px; }
+.ds-fila { display: flex; flex-direction: column; gap: 3px; width: 100%; margin-bottom: 10px; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ds-fila-nombre { font-size: 16px; font-weight: 700; }
+.ds-fila-detalle { font-size: 13.5px; color: var(--text-muted); }
+.ds-fila-pie { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ds-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; background: #eceae4; color: var(--text-muted); font-size: 12px; font-weight: 700; }
+.ds-chip.enviado { background: #e6e8f4; color: #1c2149; }
+.ds-chip.llenando { background: #fdf1e1; color: #8a4a12; }
+.ds-chip.pagado { background: #e3f3e8; color: #1f6b3a; }
+.ds-chip.sin-pago { background: #fde4e1; color: #b3141c; }
+.ds-acciones-ficha { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.ds-acciones-ficha .boton-secundario { width: auto; margin: 0; padding: 10px 16px; }
+.ds-bloque { margin-bottom: 16px; padding: 16px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.ds-bloque .agenda-subtitulo { margin-top: 0; }
+.ds-respuesta { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14px; }
+.ds-respuesta:first-of-type { border-top: 0; }
+.ds-respuesta-pregunta small { display: block; color: var(--text-muted); font-size: 12px; font-style: italic; }
+.ds-respuesta-valor { font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; }
+.ds-respuesta.vacia .ds-respuesta-valor { color: var(--text-muted); font-weight: 400; font-style: italic; }
+@media (max-width: 640px) {
+  .ds-respuesta { grid-template-columns: minmax(0, 1fr) auto; }
+  .ds-respuesta-pregunta { grid-column: 1 / -1; }
+}
