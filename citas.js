@@ -106,7 +106,7 @@ async function solicitarCitaWeb(datos) {
     p_tipo_servicio: datos.tipoServicio,
     p_etapa: datos.etapa ?? null,
     p_datos_caso: datos.datosCaso ?? null,
-    p_email: null,
+    p_email: datos.email ?? null,
     p_perfil: datos.perfil ?? null,
   });
 }

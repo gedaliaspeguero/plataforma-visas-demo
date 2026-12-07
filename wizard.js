@@ -937,6 +937,9 @@ function pantallaSolicitar(c) {
       <input id="input-nombre" type="text" placeholder="Escribe tu nombre" autocomplete="name" aria-describedby="error-datos" style="${estiloCampo}" />
       <label class="campo-etiqueta" for="input-telefono">Tu WhatsApp</label>
       <input id="input-telefono" type="tel" placeholder="809 000 0000" autocomplete="tel" inputmode="tel" aria-describedby="error-datos" style="${estiloCampo}" />
+      <label class="campo-etiqueta" for="input-correo">Tu correo</label>
+      <input id="input-correo" type="email" placeholder="nombre@correo.com" autocomplete="email" inputmode="email" aria-describedby="error-datos" style="${estiloCampo}" />
+      <p class="subtitulo" style="margin:-4px 0 0; font-size:14px;">Ahí te llega tu recibo cuando confirmemos el pago.</p>
     </div>
     <p class="subtitulo" id="error-datos" role="alert" aria-live="polite" style="color:var(--acento-oscuro); display:none;"></p>
     <button class="boton-primario" id="btn-continuar">Apartar mi horario</button>
@@ -944,6 +947,7 @@ function pantallaSolicitar(c) {
   `;
   document.getElementById("input-nombre").value = estado.nombre ?? "";
   document.getElementById("input-telefono").value = estado.telefono ?? "";
+  document.getElementById("input-correo").value = estado.correo ?? "";
 
   const boton = document.getElementById("btn-continuar");
   const error = document.getElementById("error-datos");
@@ -959,8 +963,11 @@ function pantallaSolicitar(c) {
     error.style.display = "none";
     if (nombre.length < 2) return avisar(ERRORES_SOLICITUD.falta_nombre, "input-nombre");
     if (telefono.replace(/\D/g, "").length < 10) return avisar(ERRORES_SOLICITUD.telefono_invalido, "input-telefono");
+    const correo = document.getElementById("input-correo").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return avisar("Revisa tu correo: ahí te llega el recibo.", "input-correo");
     estado.nombre = nombre;
     estado.telefono = telefono;
+    estado.correo = correo;
 
     boton.disabled = true;
     boton.textContent = "Apartando tu horario…";
@@ -968,6 +975,7 @@ function pantallaSolicitar(c) {
       const resultado = await solicitarCitaWeb({
         nombre,
         telefono,
+        email: correo,
         paisId: estado.pais.id,
         paisNombre: estado.pais.nombre,
         categoriaId: estado.categoria.id,
