@@ -1576,3 +1576,12 @@ a.boton-secundario { margin-top: 10px; }
   .ds-respuesta { grid-template-columns: minmax(0, 1fr) auto; }
   .ds-respuesta-pregunta { grid-column: 1 / -1; }
 }
+
+/* ---- mi horario (Mi disponibilidad) ---- */
+.mi-horario { margin-bottom: 24px; padding: 16px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--card); }
+.mi-horario-dias { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.mi-horario-dia { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border: 1.5px solid var(--border); border-radius: 10px; font-weight: 600; cursor: pointer; }
+.mi-horario-dia input { width: 18px; height: 18px; margin: 0; }
+.mi-horario > .mi-horario-dia { border: 0; padding: 0; margin: 4px 0 8px; font-weight: 500; }
+.mi-horario-tramo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.mi-horario-tramo select { min-height: 44px; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--card); font: inherit; }
