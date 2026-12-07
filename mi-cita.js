@@ -145,13 +145,16 @@ function mostrarSolicitud(c, cita) {
           : "Escríbenos por WhatsApp y te decimos el monto"}</div>
       </div>
     </div>
-    ${esProceso ? "" : `<p class="pago-nota">Si después haces el proceso completo con nosotros, lo que pagues por esta consulta se te descuenta del total.</p>`}
+    ${esProceso
+      ? `<p class="pago-nota" id="nota-tarifa">Los honorarios no incluyen la tarifa consular de la embajada. Esa la pagas tú directamente cuando programes tu cita consular, y la embajada puede cambiarla.</p>`
+      : `<p class="pago-nota">Si después haces el proceso completo con nosotros, lo que pagues por esta consulta se te descuenta del total.</p>`}
     <h2 class="pago-titulo">1. Haz la transferencia</h2>
     ${cuentas.length ? cuentas.map(tarjetaDeCuenta).join("") : `<p class="subtitulo">Te enviamos los datos de la cuenta por WhatsApp.</p>`}
     <h2 class="pago-titulo">2. Envíanos el comprobante</h2>
     <a class="boton-primario" href="${enlaceWhatsapp(monto ? comprobante : sinMonto)}" target="_blank" rel="noopener">${monto ? "Enviar comprobante por WhatsApp" : "Preguntar el monto por WhatsApp"}</a>
     <p class="subtitulo" style="margin-top:14px;">Guarda este enlace: aquí mismo verás tu cita confirmada y entrarás a la videollamada. Los pagos no tienen devolución, pero puedes reprogramar tu cita hasta 3 meses después.</p>
   `;
+  pintarTarifaConsular(document.getElementById("nota-tarifa"), cita.tarifa_consular);
   // La cédula no sale a la vista: aparece solo si la persona la pide.
   c.querySelectorAll("[data-mostrar-cedula]").forEach((boton) => {
     boton.onclick = () => {

@@ -103,7 +103,7 @@ function hojaDelRecibo(r) {
           <tr><td class="${falta > 0 ? "rec-rojo" : ""}"><b>${falta > 0 ? "Balance pendiente" : "Pagado completo"}</b></td>
               <td class="rec-r ${falta > 0 ? "rec-rojo" : ""}"><b>${dinero(falta, r.moneda)}</b></td></tr>` : ""}
       </table>
-      <p class="rec-nota">Este recibo confirma tu pago. No es un comprobante fiscal.<br>Gracias por confiar en nosotros.</p>
+      <p class="rec-nota">${r.servicio === "proceso" ? `<span id="rec-tarifa">Los honorarios no incluyen la tarifa consular de la embajada. Esa la pagas tú directamente cuando programes tu cita consular, y la embajada puede cambiarla.</span><br>` : ""}Este recibo confirma tu pago. No es un comprobante fiscal.<br>Gracias por confiar en nosotros.</p>
     </article>`;
 }
 
@@ -238,6 +238,7 @@ async function cargar() {
     </div>
     ${bloqueFiscal(r)}`;
   document.getElementById("rec-guardar").onclick = () => window.print();
+  pintarTarifaConsular(document.getElementById("rec-tarifa"), r.tarifa_consular);
   document.getElementById("rec-pedir")?.addEventListener("click", () => formularioFiscal(r));
   const botonDescargar = document.getElementById("rec-descargar");
   if (botonDescargar) botonDescargar.onclick = () => descargar(botonDescargar);

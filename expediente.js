@@ -173,7 +173,7 @@ function pintar(d) {
       <h2>Tus pagos</h2>
       ${pagos.map((c) => {
         const falta = Math.max(0, Number(c.total) - Number(c.pagado || 0));
-        return `<div class="exp-pago"><span>${escapar(c.tramite)}</span><b>${dinero(c.pagado, c.moneda)} de ${dinero(c.total, c.moneda)}</b>${falta ? `<small>Falta ${dinero(falta, c.moneda)}. El trámite se envía cuando el pago esté completo.</small>` : `<small>Pago completo</small>`}</div>`;
+        return `<div class="exp-pago"><span>${escapar(c.tramite)}</span><b>${dinero(c.pagado, c.moneda)} de ${dinero(c.total, c.moneda)}</b>${falta ? `<small>Falta ${dinero(falta, c.moneda)}. El trámite se envía cuando el pago esté completo. Los honorarios no incluyen la tarifa consular de la embajada. Esa la pagas tú directamente cuando programes tu cita consular, y la embajada puede cambiarla.</small>` : `<small>Pago completo</small>`}</div>`;
       }).join("")}
       ${recibos.length ? `<div class="exp-recibos">${recibos.map((p) => `<a class="exp-cita" href="${escapar(p.enlace)}"><span>Recibo ${escapar(p.numero)} · ${dinero(p.monto, p.moneda)}</span><small>${new Date(p.fecha).toLocaleDateString("es-DO")} · Ver recibo o pedir factura fiscal</small></a>`).join("")}</div>` : ""}
     </section>` : ""}
