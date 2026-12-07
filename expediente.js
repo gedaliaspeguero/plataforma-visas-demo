@@ -85,12 +85,14 @@ function pantallaCorreo(aviso = "") {
   };
 }
 
-async function entrarConEnlace(token) {
+async function entrarConEnlace(token, destino) {
   history.replaceState(null, "", location.pathname);
-  contenido.innerHTML = `<p class="subtitulo">Abriendo tu expediente…</p>`;
+  contenido.innerHTML = `<p class="subtitulo">${destino === "ds160" ? "Abriendo tu formulario…" : "Abriendo tu expediente…"}</p>`;
   const r = await llamar({ accion: "entrar", token });
   if (r.ok && r.sesion) {
     guardarSesion(r.sesion);
+    // El correo del DS-160 lleva directo al formulario.
+    if (destino === "ds160") { location.href = "ds160.html"; return; }
     return cargar();
   }
   pantallaCorreo("Ese enlace ya se usó o venció. Pide uno nuevo aquí abajo.");
@@ -127,13 +129,24 @@ function pintar(d) {
       <button class="exp-salir" id="exp-salir">Salir</button>
     </div>
 
+    ${d.ds160 ? `
+    <section class="exp-bloque exp-ds160">
+      <h2>Formulario DS-160</h2>
+      <p class="exp-vacio">${d.ds160.estado === "enviado"
+        ? "Ya se lo enviaste a tu asesora. Si necesitas cambiar algo, pídeselo por WhatsApp."
+        : d.ds160.respondidas ? `Llevas ${d.ds160.respondidas} de ${d.ds160.total} respuestas. Se guarda solo.` : "Tu asesora te lo envió. Puedes llenarlo con calma: se guarda solo."}</p>
+      ${d.ds160.estado === "enviado" ? "" : `<a class="boton-primario exp-ds160-boton" href="ds160.html">${d.ds160.respondidas ? "Seguir llenando" : "Llenar mi formulario"}</a>`}
+    </section>` : ""}
+
+    ${d.proceso_pagado === false ? `
+    <p class="exp-aviso-pago">Tu proceso empieza cuando se confirme el pago de los honorarios. Mientras tanto, tu información queda guardada y nada se envía a la embajada.</p>` : `
     <section class="exp-bloque">
       <h2>En qué va tu caso</h2>
       ${exp.etapa === "cerrado" ? `<p class="exp-cerrado">Tu caso está cerrado. Si necesitas algo, escríbenos.</p>` : ""}
       <ol class="exp-etapas">
         ${claves.map((k, i) => `<li class="${i < actual ? "hecha" : i === actual ? "actual" : ""}"><span>${escapar(d.etapas[k])}</span></li>`).join("")}
       </ol>
-    </section>
+    </section>`}
 
     <section class="exp-bloque">
       <h2>Lo que tu asesora necesita ${pendientes.length ? `<span class="exp-cuenta">${pendientes.length}</span>` : ""}</h2>
@@ -246,7 +259,8 @@ async function subir(input, pedidoId) {
 
 function arrancar() {
   const entrada = /[#&]entrar=([0-9a-f]{64})/.exec(location.hash);
-  if (entrada) entrarConEnlace(entrada[1]);
+  const destino = /[#&]ir=([a-z0-9]+)/.exec(location.hash)?.[1];
+  if (entrada) entrarConEnlace(entrada[1], destino);
   else cargar();
 }
 

@@ -1,4 +1,8 @@
-// ds160.js — el cliente llena su DS-160 (ds160.html?t=<enlace secreto>).
+// ds160.js — el cliente llena su DS-160 desde Mi expediente.
+//
+// Entra con la sesión de su expediente: el correo "Tu formulario DS-160"
+// trae un enlace de un solo uso que abre la sesión y lo trae aquí. Sin sesión,
+// lo manda a expediente.html para que pida su enlace con su correo.
 //
 // Una pregunta por pantalla, con el mismo flujo del test pero formal. Se
 // guarda solo después de cada respuesta: puede dejarlo y seguir otro día con
@@ -10,8 +14,14 @@
 
 const contenido = document.getElementById("ds-contenido");
 const indicador = document.getElementById("ds-guardado");
-const TOKEN = new URLSearchParams(location.search).get("t") || "";
-const CLAVE_LOCAL = `tvl-ds160-${TOKEN.slice(0, 16)}`;
+const CLAVE_SESION = "tvl-expediente-sesion";
+const CLAVE_LOCAL = "tvl-ds160-respaldo";
+const FUNCION = `${SUPABASE_FUNCTIONS_URL}/visas-expediente`;
+
+function leerSesion() {
+  try { return localStorage.getItem(CLAVE_SESION); } catch (e) { return null; }
+}
+const SESION = leerSesion();
 const AVISO_PAGO = "Puedes ir llenando todo con calma. Tu proceso empieza cuando se confirme el pago de los honorarios: nada se envía a la embajada sin tu pago.";
 
 const estado = { respuestas: {}, indice: 0, nombre: "", enviado: false, guardando: null, pendiente: false };
@@ -20,14 +30,15 @@ function escapar(texto) {
   return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-async function rpc(nombre, parametros) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nombre}`, {
+async function llamar(accion, extra = {}) {
+  const r = await fetch(FUNCION, {
     method: "POST",
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(parametros),
+    body: JSON.stringify({ accion, sesion: SESION, ...extra }),
   });
-  if (!r.ok) throw new Error(`http_${r.status}`);
-  return r.json();
+  const datos = await r.json().catch(() => ({ error: "error_interno" }));
+  if (r.status === 401 || datos?.error === "sesion_vencida") { location.href = "expediente.html"; throw new Error("sesion_vencida"); }
+  return datos;
 }
 
 // ---------- guardar ----------
@@ -49,7 +60,7 @@ async function guardar() {
   indicador.textContent = "Guardando…";
   estado.guardando = (async () => {
     try {
-      const r = await rpc("visas_ds160_guardar", { p_token: TOKEN, p_respuestas: estado.respuestas, p_respondidas: cuantasRespondidas(), p_total: DS160_PREGUNTAS.length });
+      const r = await llamar("ds160_guardar", { respuestas: estado.respuestas, respondidas: cuantasRespondidas(), total: DS160_PREGUNTAS.length });
       indicador.textContent = r?.ok ? "Guardado" : r?.error === "ya_enviado" ? "Ya enviado" : "Sin guardar";
       return Boolean(r?.ok);
     } catch (e) {
@@ -232,7 +243,7 @@ function pantallaRevision() {
     boton.textContent = "Enviando…";
     const guardado = await guardar();
     let r = null;
-    try { r = guardado ? await rpc("visas_ds160_enviar", { p_token: TOKEN }) : null; } catch (err) { r = null; }
+    try { r = guardado ? await llamar("ds160_enviar") : null; } catch (err) { r = null; }
     if (!r?.ok && r?.error !== "ya_enviado") {
       boton.disabled = false;
       boton.textContent = "Enviar a mi asesora";
@@ -241,12 +252,7 @@ function pantallaRevision() {
       return;
     }
     estado.enviado = true;
-    // El aviso a la asesora no frena al cliente.
-    fetch(`${SUPABASE_FUNCTIONS_URL}/visas-expediente`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ accion: "avisar_ds160", token: TOKEN }),
-    }).catch(() => {});
+    try { localStorage.removeItem(CLAVE_LOCAL); } catch (err) { /* sin memoria local */ }
     pantallaEnviado();
   };
 }
@@ -257,19 +263,21 @@ function pantallaEnviado() {
     <div class="ds-sello" aria-hidden="true">✓</div>
     <h1>Formulario enviado</h1>
     <p class="ds-ayuda">Tu asesora ya tiene tus respuestas y te va a escribir si necesita algo más. Si quieres cambiar algo, pídeselo por WhatsApp.</p>
-    <p class="ds-aviso">Recuerda: tu proceso empieza cuando se confirme el pago de los honorarios.</p>`;
+    <p class="ds-aviso">Recuerda: tu proceso empieza cuando se confirme el pago de los honorarios.</p>
+    <a class="ds-boton ancho" href="expediente.html" style="display:grid;place-items:center;text-decoration:none;">Ir a mi expediente</a>`;
 }
 
 function pantallaError() {
   contenido.innerHTML = `
-    <h1>No encontramos este formulario</h1>
-    <p class="ds-ayuda">Revisa que el enlace esté completo. Si sigue sin abrir, pídele a tu asesora que te lo reenvíe.</p>`;
+    <h1>Todavía no tienes formulario</h1>
+    <p class="ds-ayuda">Tu asesora te lo envía a tu correo después de tu consulta. Si ya te llegó, ábrelo desde el botón del correo.</p>
+    <a class="ds-boton ancho" href="expediente.html" style="display:grid;place-items:center;text-decoration:none;">Ir a mi expediente</a>`;
 }
 
 async function iniciar() {
-  if (!/^[0-9a-f]{64}$/.test(TOKEN)) return pantallaError();
+  if (!SESION) { location.href = "expediente.html"; return; }
   let r;
-  try { r = await rpc("visas_ds160_cliente", { p_token: TOKEN }); } catch (e) { r = null; }
+  try { r = await llamar("ds160_ver"); } catch (e) { return; }
   if (!r?.ok) return pantallaError();
   estado.nombre = r.nombre || "";
   estado.respuestas = r.respuestas && typeof r.respuestas === "object" ? r.respuestas : {};
