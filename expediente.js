@@ -158,7 +158,7 @@ function pintar(d) {
       <h2>Tus documentos</h2>
       ${d.documentos.length ? `<ul class="exp-docs">${d.documentos.map((doc) => `
         <li>
-          <button class="exp-doc" data-doc="${doc.id}">
+          <button class="exp-doc" data-doc="${doc.id}" data-tipo="${escapar(doc.tipo)}" data-nombre="${escapar(doc.nombre)}">
             <span class="exp-doc-icono">${doc.tipo === "application/pdf" ? "PDF" : "IMG"}</span>
             <span class="exp-doc-nombre">${escapar(doc.nombre)}</span>
             <small>${doc.subido_por === "asesora" ? "Te lo envió tu asesora" : "Lo enviaste tú"} · ${new Date(doc.created_at).toLocaleDateString("es-DO")}</small>
@@ -209,16 +209,50 @@ function tarjetaPedido(p) {
     </div>`;
 }
 
-async function abrirDocumento(boton) {
-  // La ventana se abre en el mismo toque: si se abre después de esperar, el celular la bloquea.
-  const ventana = window.open("", "_blank");
-  const r = await llamar({ accion: "abrir_documento", sesion: leerSesion(), documento_id: boton.dataset.doc });
-  if (r.ok && r.url) {
-    if (ventana) ventana.location = r.url; else location.href = r.url;
-  } else {
-    if (ventana) ventana.close();
-    alert("No pudimos abrir ese documento. Inténtalo de nuevo.");
+function abrirDocumento(boton) {
+  verDocumento(boton, () => llamar({ accion: "abrir_documento", sesion: leerSesion(), documento_id: boton.dataset.doc }));
+}
+
+// Visor de documentos dentro de la página. No abre pestañas antes de tener el enlace:
+// en el iPhone la pestaña en blanco congela la página de atrás y el documento nunca llega.
+async function verDocumento(boton, pedirUrl) {
+  const nombre = boton.dataset.nombre || "Documento";
+  const esPdf = boton.dataset.tipo === "application/pdf";
+  const fondo = document.createElement("div");
+  fondo.className = "modal-formulario-fondo visor-doc-fondo";
+  fondo.innerHTML = `
+    <div class="modal-formulario visor-doc" role="dialog" aria-modal="true">
+      <div class="modal-formulario-cabecera"><div><h2></h2></div><button type="button" class="admin-boton-icono visor-doc-cerrar" data-cerrar title="Cerrar">×</button></div>
+      <div class="visor-doc-cuerpo"><p class="exp-vacio">Abriendo…</p></div>
+    </div>`;
+  fondo.querySelector("h2").textContent = nombre;
+  const cerrar = () => fondo.remove();
+  fondo.onclick = (e) => { if (e.target === fondo) cerrar(); };
+  fondo.querySelector("[data-cerrar]").onclick = cerrar;
+  document.body.appendChild(fondo);
+  const cuerpo = fondo.querySelector(".visor-doc-cuerpo");
+  let r;
+  try { r = await pedirUrl(); } catch { r = null; }
+  if (!fondo.isConnected) return;
+  if (!r?.ok || !r.url || !/^https:\/\//.test(r.url)) {
+    cuerpo.innerHTML = `<p class="exp-vacio">No se pudo abrir el documento. Inténtalo de nuevo.</p>`;
+    return;
   }
+  cuerpo.innerHTML = "";
+  if (!esPdf) {
+    const img = document.createElement("img");
+    img.className = "visor-doc-imagen";
+    img.alt = nombre;
+    img.src = r.url;
+    cuerpo.appendChild(img);
+  }
+  const enlace = document.createElement("a");
+  enlace.className = esPdf ? "boton-primario visor-doc-boton" : "boton-secundario visor-doc-boton";
+  enlace.href = r.url;
+  enlace.target = "_blank";
+  enlace.rel = "noopener";
+  enlace.textContent = esPdf ? "Abrir PDF" : "Abrir en grande";
+  cuerpo.appendChild(enlace);
 }
 
 const ERRORES_SUBIDA = {
