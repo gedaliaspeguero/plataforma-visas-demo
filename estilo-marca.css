@@ -1452,3 +1452,11 @@ h1[tabindex="-1"]:focus {
 @media (max-width: 700px) {
   .barra-expediente { min-height: 30px; padding: 5px 10px; font-size: 11px; }
 }
+/* Celular: con "Mi expediente" debajo de "Agendar consulta" los botones
+   llegan más abajo y le tocaban la cabeza a Rosario. La foto se corre todo
+   lo que permite a la izquierda (pegada al borde derecho) y baja 30 px;
+   el texto baja lo mismo para que la foto no se le meta encima. */
+@media (max-width: 700px) {
+  .landing .hero-foto { top: 80px; background-position: 100% top; }
+  .landing .hero { padding-top: calc(var(--banda-foto) - 6px); }
+}
