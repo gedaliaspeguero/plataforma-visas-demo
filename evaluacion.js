@@ -9,7 +9,7 @@
 const MODO_WHATSAPP = typeof AGENDA_POR_WHATSAPP !== "undefined" && AGENDA_POR_WHATSAPP === true;
 // El panel privado de las asesoras: el resultado del test le llega por WhatsApp
 // como un enlace azul a esta página, que lo abre ya explicado.
-const ENLACE_PANEL = "https://tuviajelegal-app.gedaliaspeguero.workers.dev/panel.html";
+const ENLACE_PANEL = "https://panel.tuviajelegal.com/panel.html";
 
 const TEXTOS = {
   WHATSAPP_NUMBER: typeof WHATSAPP_NEGOCIO !== "undefined" ? WHATSAPP_NEGOCIO : "18098620377",
