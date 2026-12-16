@@ -1459,3 +1459,14 @@ h1[tabindex="-1"]:focus {
   .landing .barra .barra-cta { padding: 9px 9px; font-size: 12px; }
   .barra-acciones { gap: 5px; }
 }
+/* Con dos botones el nombre de la marca no cabe en celulares grandes
+   (iPhone Pro Max = 430): hasta 560 queda solo el emblema. */
+@media (max-width: 560px) {
+  .landing .barra-landing .barra-marca span { display: none; }
+  .landing .barra-landing .barra-emblema { height: 40px; }
+}
+/* Laptops chicas: el menú se aprieta para no partir la barra en dos. */
+@media (min-width: 981px) and (max-width: 1200px) {
+  .barra-landing .barra-menu a { padding: 10px 9px; }
+  .barra-landing .barra-marca { font-size: 24px; }
+}
