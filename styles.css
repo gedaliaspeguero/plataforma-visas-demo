@@ -1597,3 +1597,9 @@ a.boton-secundario { margin-top: 10px; }
 .exps-pedido-docs small { width: 100%; color: var(--text-muted); font-size: 13px; }
 .exps-pedido-doc { border: 1px solid var(--border); border-radius: 999px; background: #fff; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; color: #1c2149; cursor: pointer; }
 .exps-cobrar { width: 100%; margin-bottom: 14px; }
+
+/* Link para que el cliente cree su expediente */
+.exps-invitar { width: 100%; margin-bottom: 14px; }
+.exps-invitacion { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.exps-invitacion .subtitulo { margin: 0; }
+.exps-invitacion-link { width: 100%; font: inherit; font-size: 14px; padding: 12px 14px; border: 1px solid #d9d6cc; border-radius: 12px; background: #f7f5f0; color: #2b2f33; }

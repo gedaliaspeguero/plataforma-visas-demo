@@ -98,6 +98,89 @@ async function entrarConEnlace(token, destino) {
   pantallaCorreo("Ese enlace ya se usó o venció. Pide uno nuevo aquí abajo.");
 }
 
+// ---------- crear el expediente con el link de la asesora ----------
+
+const ERRORES_INVITACION = {
+  falta_nombre: "Escribe tu nombre completo, solo con letras.",
+  correo_invalido: "Escribe un correo válido.",
+  telefono_invalido: "Revisa tu número de WhatsApp.",
+  demasiados_intentos: "Ya te enviamos varios correos. Revisa tu bandeja o pídele un link nuevo a tu asesora.",
+  correo_no_enviado: "No pudimos enviarte el correo. Inténtalo de nuevo en un momento.",
+};
+
+function linkVencido() {
+  contenido.innerHTML = `
+    <h1>Este link ya no sirve</h1>
+    <p class="subtitulo">Ya se usó o venció. Pídele uno nuevo a tu asesora por WhatsApp.</p>
+    <p class="exp-privacidad">¿Ya creaste tu expediente? Entra con tu correo.</p>
+    <button class="boton-secundario" id="exp-ir-entrar">Entrar con mi correo</button>
+  `;
+  document.getElementById("exp-ir-entrar").onclick = () => { history.replaceState(null, "", location.pathname); pantallaCorreo(); };
+}
+
+async function pantallaInvitacion(token) {
+  contenido.innerHTML = `<p class="subtitulo">Cargando…</p>`;
+  const r = await llamar({ accion: "invitacion_ver", token });
+  if (!r.ok) return linkVencido();
+  contenido.innerHTML = `
+    <h1>Crea tu expediente</h1>
+    <p class="subtitulo">Pon tus datos y te enviamos un correo para confirmar. No necesitas contraseña.</p>
+    <form id="exp-form" class="exp-form" novalidate>
+      <label class="campo-formulario"><span>Tu nombre completo</span>
+        <input id="exp-nombre" type="text" autocomplete="name" autocapitalize="words" placeholder="Nombre y apellido" required /></label>
+      <label class="campo-formulario"><span>Tu correo</span>
+        <input id="exp-email" type="email" inputmode="email" autocomplete="email" placeholder="nombre@correo.com" required /></label>
+      <label class="campo-formulario"><span>Tu WhatsApp</span>
+        <input id="exp-telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="809 000 0000" /></label>
+      <p class="exp-error" id="exp-error" role="alert" hidden></p>
+      <button class="boton-primario" type="submit">Crear mi expediente</button>
+    </form>
+    <p class="exp-privacidad">Tu expediente solo lo ven tú y tu asesora. Los documentos se guardan cifrados y nunca quedan en un enlace público.</p>
+  `;
+  const form = document.getElementById("exp-form");
+  form.onsubmit = async (evento) => {
+    evento.preventDefault();
+    const nombre = document.getElementById("exp-nombre").value.trim();
+    const email = document.getElementById("exp-email").value.trim();
+    const telefono = document.getElementById("exp-telefono").value.trim();
+    const error = document.getElementById("exp-error");
+    const avisar = (texto) => { error.textContent = texto; error.hidden = false; };
+    if (nombre.length < 3) return avisar(ERRORES_INVITACION.falta_nombre);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return avisar(ERRORES_INVITACION.correo_invalido);
+    error.hidden = true;
+    const boton = form.querySelector("button");
+    boton.disabled = true;
+    boton.textContent = "Enviando…";
+    const res = await llamar({ accion: "invitacion_registrar", token, nombre, email, telefono });
+    if (!res.ok) {
+      if (res.error === "invitacion_invalida") return linkVencido();
+      boton.disabled = false;
+      boton.textContent = "Crear mi expediente";
+      return avisar(ERRORES_INVITACION[res.error] || "Algo salió mal. Inténtalo de nuevo.");
+    }
+    contenido.innerHTML = `
+      <h1>Revisa tu correo</h1>
+      <p class="subtitulo">Te enviamos un correo a <b>${escapar(email)}</b>. Toca el botón <b>Crear mi expediente</b> que viene ahí y listo.</p>
+      <p class="exp-privacidad">¿No te llegó? Mira en correo no deseado o promociones. Si escribiste mal el correo, corrígelo aquí abajo.</p>
+      <button class="boton-secundario" id="exp-otra-vez">Corregir mi correo</button>
+    `;
+    document.getElementById("exp-otra-vez").onclick = () => pantallaInvitacion(token);
+  };
+}
+
+async function confirmarInvitacion(token) {
+  history.replaceState(null, "", location.pathname);
+  contenido.innerHTML = `<p class="subtitulo">Creando tu expediente…</p>`;
+  const r = await llamar({ accion: "invitacion_confirmar", token });
+  if (r.ok && r.sesion) {
+    guardarSesion(r.sesion);
+    return cargar();
+  }
+  // Puede que ya lo haya creado con un toque anterior: si la sesión sirve, entra.
+  if (leerSesion()) return cargar();
+  pantallaCorreo("Ese botón ya se usó o venció. Si ya creaste tu expediente, entra con tu correo aquí abajo.");
+}
+
 // ---------- ver ----------
 
 async function cargar() {
@@ -295,10 +378,14 @@ async function subir(input, pedidoId) {
 function arrancar() {
   const entrada = /[#&]entrar=([0-9a-f]{64})/.exec(location.hash);
   const destino = /[#&]ir=([a-z0-9]+)/.exec(location.hash)?.[1];
+  const invitacion = /[#&]invitacion=([0-9a-f]{64})/.exec(location.hash);
+  const confirmar = /[#&]confirmar=([0-9a-f]{64})/.exec(location.hash);
   if (entrada) entrarConEnlace(entrada[1], destino);
+  else if (confirmar) confirmarInvitacion(confirmar[1]);
+  else if (invitacion) pantallaInvitacion(invitacion[1]);
   else cargar();
 }
 
 // Si la página ya estaba abierta y se toca otro enlace de entrada, también entra.
-window.addEventListener("hashchange", () => { if (/entrar=/.test(location.hash)) arrancar(); });
+window.addEventListener("hashchange", () => { if (/(entrar|confirmar|invitacion)=/.test(location.hash)) arrancar(); });
 arrancar();
