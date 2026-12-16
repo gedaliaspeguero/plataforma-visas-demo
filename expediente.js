@@ -248,8 +248,7 @@ function pintar(d) {
             <small>${doc.subido_por === "asesora" ? "Te lo envió tu asesora" : "Lo enviaste tú"} · ${new Date(doc.created_at).toLocaleDateString("es-DO")}</small>
           </button>
         </li>`).join("")}</ul>` : `<p class="exp-vacio">Todavía no hay documentos.</p>`}
-      <label class="boton-secundario exp-subir-libre">Enviar otro documento
-        <input type="file" accept="application/pdf,image/*" data-subir="" hidden /></label>
+      <button type="button" class="boton-secundario exp-subir-libre" data-enviar="">Enviar otro documento</button>
     </section>
 
     ${pagos.length || recibos.length ? `
@@ -277,8 +276,11 @@ function pintar(d) {
     pantallaCorreo("Saliste de tu expediente.");
   };
   contenido.querySelectorAll("[data-doc]").forEach((b) => { b.onclick = () => abrirDocumento(b); });
-  contenido.querySelectorAll("input[data-subir]").forEach((input) => {
-    input.onchange = () => subir(input, input.dataset.subir || null);
+  contenido.querySelectorAll("[data-enviar]").forEach((boton) => {
+    boton.onclick = async () => {
+      const archivos = await window.enviarDocumentoGuiado({ pista: boton.dataset.pista || "", tipo: boton.dataset.tipoDoc || "" });
+      if (archivos?.length) subir(archivos, boton, boton.dataset.enviar || null);
+    };
   });
 }
 
@@ -286,10 +288,9 @@ function tarjetaPedido(p) {
   const estado = ESTADOS_PEDIDO[p.estado] || ESTADOS_PEDIDO.pendiente;
   return `
     <div class="exp-pedido ${estado.clase}">
-      <div class="exp-pedido-fila"><b>${escapar(p.titulo)}</b><span class="exp-chip ${estado.clase}">${estado.texto}</span></div>
+      <div class="exp-pedido-fila"><span class="exp-pedido-icono">${window.iconoDocumento ? window.iconoDocumento(p.tipo_doc) : ""}</span><b>${escapar(p.titulo)}</b><span class="exp-chip ${estado.clase}">${estado.texto}</span></div>
       ${p.detalle ? `<p>${escapar(p.detalle)}</p>` : ""}
-      ${p.estado !== "completado" ? `<label class="${p.estado === "pendiente" ? "boton-primario" : "boton-secundario"} exp-subir">${p.estado === "pendiente" ? "Enviar documento" : "Enviar otro"}
-        <input type="file" accept="application/pdf,image/*" data-subir="${p.id}" hidden /></label>` : ""}
+      ${p.estado !== "completado" ? `<button type="button" class="${p.estado === "pendiente" ? "boton-primario" : "boton-secundario"} exp-subir" data-enviar="${p.id}" data-pista="${escapar(p.titulo)}" data-tipo-doc="${escapar(p.tipo_doc || "")}">${p.estado === "pendiente" ? "Enviar documento" : "Enviar otro"}</button>` : ""}
     </div>`;
 }
 
@@ -346,30 +347,31 @@ const ERRORES_SUBIDA = {
   demasiados_documentos: "Tu expediente ya tiene muchos documentos. Escríbele a tu asesora por WhatsApp.",
 };
 
-async function subir(input, pedidoId) {
-  const archivo = input.files?.[0];
-  if (!archivo) return;
-  const etiqueta = input.closest("label");
-  const textoOriginal = etiqueta.firstChild.textContent;
-  const avisar = (texto) => { etiqueta.firstChild.textContent = texto; };
-  const tipo = archivo.type || (/\.heic$/i.test(archivo.name) ? "image/heic" : "");
+async function subir(archivos, boton, pedidoId) {
+  const textoOriginal = boton.textContent;
   const sesion = leerSesion();
-  etiqueta.classList.add("subiendo");
-  avisar("Enviando…");
+  boton.classList.add("subiendo");
+  boton.disabled = true;
   try {
-    const pedido = await llamar({ accion: "subir", sesion, nombre: archivo.name, tipo, tamano: archivo.size, pedido_id: pedidoId });
-    if (!pedido.ok) throw new Error(pedido.error || "error_interno");
-    const subida = await fetch(pedido.url, { method: "PUT", headers: { "Content-Type": tipo, "x-upsert": "false" }, body: archivo });
-    if (!subida.ok) throw new Error("subida_fallida");
-    const listo = await llamar({ accion: "confirmar", sesion, ruta: pedido.ruta, nombre: archivo.name, tipo, tamano: archivo.size, pedido_id: pedidoId });
-    if (!listo.ok) throw new Error(listo.error || "error_interno");
+    for (let n = 0; n < archivos.length; n++) {
+      const archivo = archivos[n];
+      boton.textContent = archivos.length > 1 ? `Enviando ${n + 1} de ${archivos.length}…` : "Enviando…";
+      const tipo = archivo.type || (/\.heic$/i.test(archivo.name) ? "image/heic" : "");
+      const pedido = await llamar({ accion: "subir", sesion, nombre: archivo.name, tipo, tamano: archivo.size, pedido_id: pedidoId });
+      if (!pedido.ok) throw new Error(pedido.error || "error_interno");
+      const subida = await fetch(pedido.url, { method: "PUT", headers: { "Content-Type": tipo, "x-upsert": "false" }, body: archivo });
+      if (!subida.ok) throw new Error("subida_fallida");
+      const listo = await llamar({ accion: "confirmar", sesion, ruta: pedido.ruta, nombre: archivo.name, tipo, tamano: archivo.size, pedido_id: pedidoId });
+      if (!listo.ok) throw new Error(listo.error || "error_interno");
+    }
     await cargar();
   } catch (e) {
     console.error(e);
-    etiqueta.classList.remove("subiendo");
-    avisar(textoOriginal);
-    input.value = "";
+    boton.classList.remove("subiendo");
+    boton.disabled = false;
+    boton.textContent = textoOriginal;
     alert(ERRORES_SUBIDA[e.message] || "No se pudo enviar el documento. Revisa tu conexión e inténtalo de nuevo.");
+    await cargar();
   }
 }
 

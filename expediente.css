@@ -117,3 +117,77 @@
 .exp-ds160 { border-color: #1c2149; }
 .exp-ds160-boton { display: block; margin-top: 14px; text-align: center; text-decoration: none; background: #1c2149; }
 .exp-aviso-pago { margin: 0 0 16px; padding: 12px 14px; border-left: 3px solid #1c2149; background: #e8eaf3; color: #1c2149; font-size: 14.5px; }
+
+/* Cámara guiada para enviar documentos (camara-doc.js). */
+.cam-abierta, .cam-abierta body { overflow: hidden; }
+.cam { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; }
+.cam-clara { background: #f6f5f1; overflow-y: auto; }
+.cam-oscura { background: #000; color: #fff; overflow: hidden; }
+.exp-subir { width: 100%; }
+.exp-subir-libre { width: 100%; }
+.exp-subir:disabled, .exp-subir-libre:disabled { opacity: 0.7; }
+
+.cam-hoja { width: 100%; max-width: 520px; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); }
+.cam-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 8px; }
+.cam-cabeza h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 26px; color: var(--ink); }
+.cam-cerrar, .cam-atras { flex: none; width: 44px; height: 44px; border: none; border-radius: 50%; background: rgba(28, 33, 73, 0.08); color: var(--ink); font-size: 28px; line-height: 1; cursor: pointer; }
+.cam-pista { margin: 0 0 14px; color: var(--text-muted); font-size: 15px; }
+
+.cam-opciones { display: grid; gap: 10px; margin-bottom: 18px; }
+.cam-opcion { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 14px; background: #fff; font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.cam-opcion svg { flex: none; width: 44px; height: 44px; fill: none; stroke: #1c2149; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cam-opcion b { display: block; font-size: 17px; }
+.cam-opcion small { display: block; margin-top: 2px; color: var(--text-muted); font-size: 14px; }
+.cam-opcion:active { background: #f1f2f7; }
+.cam-opcion-archivo { border-style: dashed; background: transparent; }
+.cam-opcion-archivo svg { stroke: var(--text-muted); }
+
+.cam-limpiar { text-align: center; }
+.cam-limpiar h2 { margin: 6px 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: 26px; color: var(--ink); }
+.cam-limpiar p { margin: 0 0 16px; color: var(--text-muted); font-size: 16px; line-height: 1.5; }
+.cam-limpiar .boton-primario, .cam-limpiar .boton-secundario { display: block; width: 100%; margin-top: 10px; }
+.cam-consejos { margin: 0 0 22px; padding: 14px 16px 14px 34px; border-radius: 12px; background: #fff; border: 1.5px solid var(--border); text-align: left; color: var(--ink); font-size: 15px; line-height: 1.6; }
+/* Lente con una mancha que se limpia sola: dice "limpia" sin palabras. */
+.cam-lente { position: relative; width: 110px; height: 110px; margin: 8px auto 14px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #3a4370 0 28%, #1c2149 29% 52%, #0d1030 53% 62%, #2a2f55 63% 100%); box-shadow: 0 6px 20px rgba(28, 33, 73, 0.25); overflow: hidden; }
+.cam-lente::before { content: ""; position: absolute; left: 30%; top: 22%; width: 18%; height: 18%; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
+.cam-lente span { position: absolute; inset: 0; background: radial-gradient(ellipse at 60% 60%, rgba(214, 196, 150, 0.85), rgba(214, 196, 150, 0) 60%); animation: cam-limpia 2.6s ease-in-out infinite; }
+@keyframes cam-limpia { 0%, 25% { transform: translateX(0); opacity: 1; } 60%, 100% { transform: translateX(120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cam-lente span { animation: none; opacity: 0.6; } }
+
+.cam-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cam-marco { position: absolute; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.58); outline: 2px solid rgba(255, 255, 255, 0.85); }
+.cam-marco i { position: absolute; width: 30px; height: 30px; border: 0 solid #fff; }
+.cam-marco i:nth-child(1) { left: -6px; top: -6px; border-left-width: 5px; border-top-width: 5px; border-top-left-radius: 16px; }
+.cam-marco i:nth-child(2) { right: -6px; top: -6px; border-right-width: 5px; border-top-width: 5px; border-top-right-radius: 16px; }
+.cam-marco i:nth-child(3) { left: -6px; bottom: -6px; border-left-width: 5px; border-bottom-width: 5px; border-bottom-left-radius: 16px; }
+.cam-marco i:nth-child(4) { right: -6px; bottom: -6px; border-right-width: 5px; border-bottom-width: 5px; border-bottom-right-radius: 16px; }
+.cam-arriba { position: absolute; left: 0; right: 0; top: 0; padding: max(14px, env(safe-area-inset-top)) 16px 0; z-index: 2; }
+.cam-oscura .cam-cerrar { background: rgba(0, 0, 0, 0.45); color: #fff; }
+.cam-aviso { margin: 10px auto 0; max-width: 420px; padding: 10px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.55); font-size: 17px; font-weight: 700; line-height: 1.35; text-align: center; }
+.cam-abajo { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 0 16px max(26px, env(safe-area-inset-bottom)); }
+.cam-disparar { width: 78px; height: 78px; border: 5px solid #fff; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px #000; cursor: pointer; }
+.cam-disparar:active { transform: scale(0.94); }
+.cam-disparar:disabled { opacity: 0.4; }
+.cam-saltar { justify-self: start; padding: 8px 10px; border: none; border-radius: 10px; background: rgba(0, 0, 0, 0.5); color: #fff; font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; }
+
+.cam-revisar { justify-content: space-between; }
+.cam-foto { flex: 1; display: grid; place-items: center; min-height: 0; padding: calc(max(14px, env(safe-area-inset-top)) + 56px) 16px 12px; }
+.cam-foto img { max-width: 100%; max-height: 100%; border-radius: 10px; object-fit: contain; }
+.cam-veredicto { padding: 0 20px max(24px, env(safe-area-inset-bottom)); text-align: center; }
+.cam-veredicto .boton-primario { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.cam-pregunta { margin: 0 0 12px; font-size: 19px; font-weight: 700; }
+.cam-problema { margin: 0 auto 12px; max-width: 420px; padding: 12px 14px; border-radius: 12px; background: #fde4e1; color: #8f1016; font-size: 16px; font-weight: 700; line-height: 1.4; }
+.cam-segundo { display: block; margin: 8px auto 0; padding: 12px 18px; border: none; background: none; color: #fff; font: inherit; font-size: 16px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.cam-enlace { display: block; margin: 14px auto 0; padding: 8px; border: none; background: none; color: var(--text-muted); font: inherit; font-size: 15px; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.exp-pedido-fila b { flex: 1; align-self: center; }
+.exp-pedido-icono { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #eef0f6; }
+.exp-pedido-icono svg { width: 30px; height: 30px; fill: none; stroke: #1c2149; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.exp-pedido p { margin-left: 50px; }
+.cam-marco { transition: outline-color 0.15s; }
+.cam-marco.cam-listo { outline: 4px solid #34c759; }
+.cam-marco.cam-listo i { border-color: #34c759; }
+.cam-aviso-listo { background: #1f8a3d; }
+.cam-flash::after { content: ""; position: absolute; inset: 0; z-index: 5; background: #fff; animation: cam-flash 0.18s ease-out; pointer-events: none; }
+@keyframes cam-flash { from { opacity: 0.9; } to { opacity: 0; } }
+.cam-aviso-error { background: #b3141c; }
+.cam-aviso-razon { background: #9a5a00; }
