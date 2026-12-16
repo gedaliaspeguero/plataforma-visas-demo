@@ -118,6 +118,7 @@ function pintar(d) {
   const pendientes = d.pedidos.filter((p) => p.estado === "pendiente");
   const otros = d.pedidos.filter((p) => p.estado !== "pendiente");
   const pagos = d.citas.filter((c) => c.servicio === "proceso" && c.total);
+  const citas = d.citas.filter((c) => !c.sin_agenda);
   const recibos = d.recibos || [];
 
   contenido.innerHTML = `
@@ -178,10 +179,10 @@ function pintar(d) {
       ${recibos.length ? `<div class="exp-recibos">${recibos.map((p) => `<a class="exp-cita" href="${escapar(p.enlace)}"><span>Recibo ${escapar(p.numero)} · ${dinero(p.monto, p.moneda)}</span><small>${new Date(p.fecha).toLocaleDateString("es-DO")} · Ver recibo o pedir factura fiscal</small></a>`).join("")}</div>` : ""}
     </section>` : ""}
 
-    ${d.citas.length ? `
+    ${citas.length ? `
     <section class="exp-bloque">
       <h2>Tus citas</h2>
-      ${d.citas.map((c) => `<a class="exp-cita" href="${escapar(c.enlace)}"><span>${escapar(fechaBonita(c.fecha).replace(/^./, (l) => l.toUpperCase()))} · ${horaBonita(c.hora)}</span><small>${c.servicio === "proceso" ? "Iniciar Proceso" : "Orientación"} · ${escapar(c.tramite)}${c.estado === "cancelada" ? " · cancelada" : ""}</small></a>`).join("")}
+      ${citas.map((c) => `<a class="exp-cita" href="${escapar(c.enlace)}"><span>${escapar(fechaBonita(c.fecha).replace(/^./, (l) => l.toUpperCase()))} · ${horaBonita(c.hora)}</span><small>${c.servicio === "proceso" ? "Iniciar Proceso" : "Orientación"} · ${escapar(c.tramite)}${c.estado === "cancelada" ? " · cancelada" : ""}</small></a>`).join("")}
     </section>` : ""}
 
     <p class="exp-privacidad">Tu expediente solo lo ven tú y tu equipo de asesoras. Los documentos se guardan cifrados y cada vez que abres uno se crea un enlace que caduca en minutos.</p>
