@@ -16,3 +16,6 @@ const WHATSAPP_NEGOCIO = "18098620377";
 // Cloudflare Web Analytics del sitio público (token público por diseño: va en
 // la página). Ver métricas en el panel de Cloudflare → Web Analytics.
 const CLOUDFLARE_ANALYTICS_TOKEN = "1269a4b26efa482cb55d55d9a6909a4c";
+const REGISTRO_TEST_URL = "https://ldkkpbnehxkurccivzps.supabase.co";
+const REGISTRO_TEST_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxka2twYm5laHhrdXJjY2l2enBzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI4NzgzNTEsImV4cCI6MjA5ODQ1NDM1MX0.VRHJ5zPhJvbhBNyJo1fq2WV1_JN-_KBlaDWkEFTSMvg";

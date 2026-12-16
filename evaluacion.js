@@ -533,7 +533,35 @@ function mensajeWhatsappDelResultado(result) {
   ].join("\n");
 }
 
+// Quien toca "Hablar con un asesor por WhatsApp" queda en la pestaña "Tests" del
+// panel (los que solo hicieron el test por curiosidad no se guardan). No espera
+// respuesta: WhatsApp se abre igual aunque falle. En el sitio público la
+// conexión viene en REGISTRO_TEST_URL/KEY (la agrega publicar-demo.yml).
+function registrarTest(result) {
+  const destino = typeof REGISTRO_TEST_URL !== "undefined"
+    ? { url: REGISTRO_TEST_URL, key: REGISTRO_TEST_KEY }
+    : typeof DEMO_PUBLICA === "undefined" && typeof SUPABASE_URL !== "undefined"
+      ? { url: SUPABASE_URL, key: SUPABASE_ANON_KEY }
+      : null;
+  if (!destino) return;
+  try {
+    fetch(`${destino.url}/rest/v1/rpc/visas_registrar_test`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: destino.key, Authorization: `Bearer ${destino.key}` },
+      body: JSON.stringify({
+        p_referencia: String(state.caseNumber || ""),
+        p_nombre: state.userName || null,
+        p_codigo: `${encodeResultForWhatsapp(result)} r=${encodeAnswersForAdvisor(state.answers)}`,
+      }),
+    }).catch(() => {});
+  } catch (e) {
+    // Sin registro el chat sigue funcionando.
+  }
+}
+
 function openWhatsapp(result) {
+  registrarTest(result);
   const message = mensajeWhatsappDelResultado(result);
   const url = `https://wa.me/${TEXTOS.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank");

@@ -1612,3 +1612,15 @@ a.boton-secundario { margin-top: 10px; }
 .exps-tipos span { display: block; padding: 11px 10px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; font-size: 14.5px; font-weight: 600; text-align: center; color: var(--ink); }
 .exps-tipos input:checked + span { border-color: #1c2149; background: #1c2149; color: #fff; }
 .exps-tipos input:focus-visible + span { outline: 2px solid #1c2149; outline-offset: 2px; }
+
+/* Pestaña Tests: filtros por resultado y chip de la banda. */
+.tests-filtros { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tests-filtro { padding: 8px 14px; border: 1.5px solid var(--border); border-radius: 999px; background: #fff; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.tests-filtro span { margin-left: 4px; color: var(--text-muted); font-weight: 700; }
+.tests-filtro.activo { border-color: #1c2149; background: #1c2149; color: #fff; }
+.tests-filtro.activo span { color: rgba(255, 255, 255, 0.75); }
+.tests-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+.tests-chip.fuerte { background: #e3f3e8; color: #1f6b3a; }
+.tests-chip.medio { background: #fdf1e1; color: #8a4a12; }
+.tests-chip.riesgo { background: #fde4e1; color: #b3141c; }
+.tests-sin-nombre { color: var(--text-muted); font-style: italic; font-weight: 600; }
