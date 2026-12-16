@@ -1427,46 +1427,28 @@ h1[tabindex="-1"]:focus {
 
 /* =====================================================================
    "Mi expediente" en la barra (16 dic 2026): para que el cliente entre
-   sin tener que escribir /expediente.
+   sin tener que escribir /expediente. Va debajo de "Agendar consulta"
+   para no tocar el resto de la barra.
    ===================================================================== */
-.barra-acciones { display: flex; align-items: center; gap: 8px; }
+.barra-acciones { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .barra-expediente {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 10px 16px;
+  min-height: 34px;
+  padding: 6px 12px;
   border: 1.5px solid rgba(255, 255, 255, 0.85);
   border-radius: var(--radio);
-  background: rgba(16, 19, 42, 0.28);
+  background: rgba(16, 19, 42, 0.35);
   color: var(--blanco);
-  font: 700 14px/1.2 var(--sans);
+  font: 700 13px/1.2 var(--sans);
   text-decoration: none;
   white-space: nowrap;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
+.barra-expediente { order: 2; }
 .barra-expediente:hover { background: rgba(255, 255, 255, 0.16); }
-@media (max-width: 980px) {
-  .landing .barra .barra-expediente { min-height: 42px; font-size: 13px; padding: 9px 12px; }
-}
 @media (max-width: 700px) {
-  .barra-acciones { gap: 6px; }
-}
-@media (max-width: 380px) {
-  .landing .barra-landing .versiculo { white-space: nowrap; }
-  .landing .barra .barra-expediente,
-  .landing .barra .barra-cta { padding: 9px 9px; font-size: 12px; }
-  .barra-acciones { gap: 5px; }
-}
-/* Con dos botones el nombre de la marca no cabe en celulares grandes
-   (iPhone Pro Max = 430): hasta 560 queda solo el emblema. */
-@media (max-width: 560px) {
-  .landing .barra-landing .barra-marca span { display: none; }
-  .landing .barra-landing .barra-emblema { height: 40px; }
-}
-/* Laptops chicas: el menú se aprieta para no partir la barra en dos. */
-@media (min-width: 981px) and (max-width: 1200px) {
-  .barra-landing .barra-menu a { padding: 10px 9px; }
-  .barra-landing .barra-marca { font-size: 24px; }
+  .barra-expediente { min-height: 30px; padding: 5px 10px; font-size: 11px; }
 }
