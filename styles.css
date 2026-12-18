@@ -1712,3 +1712,67 @@ details.exps-grupo[open] > summary::before { transform: rotate(90deg); }
 .tests-tarjeta .exps-fila { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .tests-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px; border: 1.5px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); background: #fbfaf7; }
 .tests-acciones .boton-secundario { margin: 0; min-height: 42px; padding: 8px 12px; font-size: 14.5px; }
+
+/* =====================================================================
+   Facturación: calendario de meses + detalle del mes (18 dic 2026)
+   ===================================================================== */
+.fact-vista .fact-recibos { margin: 0 0 30px; padding: 0; border-top: none; }
+.fact-aviso { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: #fdecea; color: #8c1016; font-weight: 700; text-decoration: none; }
+.fact-aviso span[aria-hidden] { margin-left: auto; }
+.fact-cal-cabeza { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fact-cal-titulo { margin: 0; }
+.fact-cal-total { margin: 4px 0 0; color: var(--text-muted); font-size: 14.5px; }
+.fact-cal-total b { color: #1c2149; font-variant-numeric: tabular-nums; }
+.fact-cal-anios { display: flex; gap: 6px; }
+.fact-flecha { width: 42px; height: 42px; border: 1.5px solid var(--border); border-radius: 50%; background: var(--card); color: #1c2149; font-size: 22px; line-height: 1; cursor: pointer; }
+.fact-flecha:disabled { opacity: 0.35; cursor: default; }
+.fact-meses { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.fact-mes { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 112px; padding: 14px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--card); color: #1c2149; font: inherit; text-align: left; cursor: pointer; transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease; }
+.fact-mes:hover:not(:disabled) { transform: translateY(-2px); border-color: #1c2149; box-shadow: 0 8px 20px rgba(28, 33, 73, 0.1); }
+.fact-mes:disabled { background: transparent; border-style: dashed; color: #b8b0a8; cursor: default; }
+.fact-mes.actual { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(232, 103, 74, 0.14); }
+.fact-mes-nombre { font-size: 13.5px; font-weight: 700; letter-spacing: 0.2px; }
+.fact-mes-nombre i { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--coral); color: #fff; font-size: 10.5px; font-style: normal; vertical-align: 1px; }
+.fact-mes-total { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fact-mes.vacio .fact-mes-total { color: var(--text-muted); font-size: 13.5px; font-weight: 600; }
+.fact-mes-cuenta { font-size: 12.5px; color: var(--text-muted); }
+.fact-mes-barra { width: 100%; height: 5px; margin-top: auto; border-radius: 3px; background: #efebe6; overflow: hidden; }
+.fact-mes-barra span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #1c2149, #3b4290); }
+.fact-mes:disabled .fact-mes-barra { visibility: hidden; }
+
+.fact-volver { min-height: 40px; margin: 0 0 6px; padding: 0; border: none; background: none; color: var(--coral-dark); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.fact-mes-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.fact-mes-titulo { margin: 0; font-family: var(--serif, Georgia, serif); font-size: 30px; color: #1c2149; }
+.fact-vista .fact-excel { width: auto; margin: 0; padding: 11px 16px; color: #1c2149; }
+.fact-total-grande { padding: 20px 22px; border-radius: 16px; background: linear-gradient(135deg, #1c2149, #2d3474); color: #fff; }
+.fact-total-grande span { display: block; font-size: 13px; opacity: 0.8; letter-spacing: 0.3px; }
+.fact-total-grande b { display: block; margin-top: 4px; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fact-cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 14px; }
+.fact-cifras div { padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); }
+.fact-cifras b { display: block; font-size: 18px; color: #1c2149; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fact-cifras span { font-size: 12.5px; color: var(--text-muted); }
+.fact-asesoras { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.fact-asesoras span { padding: 6px 12px; border-radius: 999px; background: #e6e8f4; color: #1c2149; font-size: 13px; }
+.fact-dia { margin-top: 14px; }
+.fact-dia-cabeza { display: flex; justify-content: space-between; gap: 10px; padding: 0 2px 6px; color: var(--text-muted); font-size: 13px; font-weight: 700; }
+.fact-recibo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); margin-bottom: 6px; }
+.fact-recibo-info { min-width: 0; }
+.fact-recibo-info b { display: block; overflow-wrap: anywhere; }
+.fact-recibo-info span { font-size: 12.5px; color: var(--text-muted); overflow-wrap: anywhere; }
+.fact-recibo-monto { flex: none; text-align: right; }
+.fact-recibo-monto b { display: block; font-variant-numeric: tabular-nums; }
+.fact-sello { display: inline-block; margin-top: 3px; padding: 2px 8px; border-radius: 999px; background: #fff3d6; color: #8a5a00; font-size: 11.5px; font-weight: 700; }
+.fact-sello.listo { background: #e3f4e8; color: #1d6b37; }
+.fact-recibo.correccion { background: transparent; border-style: dashed; color: var(--text-muted); }
+.fact-vacio { margin-top: 18px; }
+@media (max-width: 860px) { .fact-meses { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) {
+  .fact-meses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .fact-mes { min-height: 100px; padding: 12px; }
+  .fact-mes-total { font-size: 15.5px; }
+  .fact-total-grande b { font-size: 28px; }
+  .fact-cifras { grid-template-columns: 1fr 1fr; }
+  .fact-cifras div:first-child { grid-column: 1 / -1; }
+  .fact-mes-titulo { font-size: 26px; }
+}
+.fact-vista .fact-excel { white-space: nowrap; }
