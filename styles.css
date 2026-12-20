@@ -1800,3 +1800,9 @@ details.exps-grupo[open] > summary::before { transform: rotate(90deg); }
   .exps-caso-datos { grid-template-columns: 1fr; }
   .exps-caso-tramite { font-size: 21px; }
 }
+.exps-form-aviso { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 16px; padding: 14px 16px; border: 1.5px solid #b9dcc4; border-radius: 14px; background: #eef8f1; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.exps-form-aviso > span:first-child { font-size: 22px; }
+.exps-form-aviso b { display: block; font-size: 15px; }
+.exps-form-aviso small { display: block; font-size: 13px; color: var(--muted, #6b6b6b); }
+.exps-form-ver { margin-left: auto; flex: none; font-weight: 700; color: #1f7a45; font-size: 14px; }
+.exps-vista .exps-ver-form { width: auto; margin: 6px 0 0; padding: 7px 12px; font-size: 13.5px; }
