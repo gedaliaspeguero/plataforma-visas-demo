@@ -1,4 +1,6 @@
-// ds260.js — el cliente llena su DS-260 (6 pasos) desde Mi expediente.
+// formulario-largo.js — el cliente llena un formulario largo de su
+// expediente (DS-260, I-130…). Cuál, lo dice <body data-formulario="…">;
+// las preguntas vienen de <tipo>-preguntas.js (ver formularios-comun.js).
 //
 // Mismo camino que el DS-160 (ds160.js): entra con la sesión de su
 // expediente, una pregunta por pantalla, se guarda solo y al final lo envía
@@ -18,7 +20,9 @@
 const contenido = document.getElementById("ds-contenido");
 const indicador = document.getElementById("ds-guardado");
 const CLAVE_SESION = "tvl-expediente-sesion";
-const CLAVE_LOCAL = "tvl-ds260-respaldo";
+const TIPO = document.body.dataset.formulario;
+const F = FORMULARIOS_LARGOS[TIPO];
+const CLAVE_LOCAL = `tvl-${TIPO}-respaldo`;
 const FUNCION = `${SUPABASE_FUNCTIONS_URL}/visas-expediente`;
 
 function leerSesion() {
@@ -45,8 +49,8 @@ async function llamar(accion, extra = {}) {
 
 // ---------- qué preguntas aplican ----------
 
-const visibles = () => DS260_PREGUNTAS.filter((p) => ds260Aplica(p, estado.respuestas));
-const preguntaPorId = (id) => DS260_PREGUNTAS.find((p) => p.id === id);
+const visibles = () => F.preguntas.filter((p) => formAplica(p, estado.respuestas));
+const preguntaPorId = (id) => F.preguntas.find((p) => p.id === id);
 const respondida = (p) => {
   const r = estado.respuestas[p.id];
   if (r === undefined) return false;
@@ -71,7 +75,7 @@ async function guardar() {
   indicador.textContent = "Guardando…";
   estado.guardando = (async () => {
     try {
-      const r = await llamar("ds260_guardar", { respuestas: estado.respuestas, respondidas: cuantasRespondidas(), total: visibles().length });
+      const r = await llamar(`${TIPO}_guardar`, { respuestas: estado.respuestas, respondidas: cuantasRespondidas(), total: visibles().length });
       indicador.textContent = r?.ok ? "Guardado" : r?.error === "ya_enviado" ? "Ya enviado" : "Sin guardar";
       return Boolean(r?.ok);
     } catch (e) {
@@ -97,7 +101,7 @@ function cabecera(p) {
   const lista = visibles();
   const enSeccion = lista.filter((x) => x.seccion === p.seccion);
   const posicion = enSeccion.indexOf(p) + 1;
-  const nombreSeccion = DS260_SECCIONES.find(([k]) => k === p.seccion)?.[1] ?? "";
+  const nombreSeccion = F.secciones.find(([k]) => k === p.seccion)?.[1] ?? "";
   const avance = Math.round((cuantasRespondidas() / lista.length) * 100);
   return `
     <div class="ds-cabeza">
@@ -110,10 +114,10 @@ function pantallaInicio() {
   const hechas = cuantasRespondidas();
   const total = visibles().length;
   contenido.innerHTML = `
-    <h1>${estado.nombre ? `Hola, ${escapar(estado.nombre)}` : "Tu formulario DS-260"}</h1>
-    <p class="ds-ayuda">Este es el formulario DS-260 de tu proceso de residencia (los 6 pasos). Son unas ${total} preguntas en ${DS260_SECCIONES.length} partes. Se guarda solo: si te falta algún dato, puedes dejarlo y seguir otro día.</p>
+    <h1>${estado.nombre ? `Hola, ${escapar(estado.nombre)}` : escapar(F.titulo)}</h1>
+    <p class="ds-ayuda">${escapar(F.intro)} Son unas ${total} preguntas en ${F.secciones.length} partes. Se guarda solo: si te falta algún dato, puedes dejarlo y seguir otro día.</p>
     <div class="ds-tarjeta">
-      <p style="margin:0 0 14px;">${hechas ? `Llevas <b>${hechas} de ${total}</b> respuestas.` : "Ten a mano tu pasaporte. Piensa en dónde has vivido y trabajado: te ayudamos con las fechas."}</p>
+      <p style="margin:0 0 14px;">${hechas ? `Llevas <b>${hechas} de ${total}</b> respuestas.` : escapar(F.consejo)}</p>
       <button class="ds-boton ancho" id="ds-empezar">${hechas ? "Seguir donde lo dejé" : "Empezar"}</button>
       ${hechas ? `<button class="ds-texto subrayado" id="ds-revisar" style="margin-top:12px;">Ver mis respuestas por partes</button>` : ""}
     </div>`;
@@ -127,15 +131,15 @@ function pantallaInicio() {
 // La siguiente que aplica, ya con la respuesta nueva en cuenta.
 function avanzar(id) {
   const lista = visibles();
-  const orden = DS260_PREGUNTAS.findIndex((p) => p.id === id);
-  const siguiente = lista.find((p) => DS260_PREGUNTAS.indexOf(p) > orden);
+  const orden = F.preguntas.findIndex((p) => p.id === id);
+  const siguiente = lista.find((p) => F.preguntas.indexOf(p) > orden);
   siguiente ? pantallaPregunta(siguiente.id) : pantallaRevision();
 }
 
 function atras(id) {
   const lista = visibles();
-  const orden = DS260_PREGUNTAS.findIndex((p) => p.id === id);
-  const anterior = [...lista].reverse().find((p) => DS260_PREGUNTAS.indexOf(p) < orden);
+  const orden = F.preguntas.findIndex((p) => p.id === id);
+  const anterior = [...lista].reverse().find((p) => F.preguntas.indexOf(p) < orden);
   anterior ? pantallaPregunta(anterior.id) : pantallaInicio();
 }
 
@@ -154,6 +158,9 @@ function pantallaPregunta(id) {
     control = `<div class="ds-opciones ds-sino">
       <button class="ds-opcion${valorPrevio === "si" ? " elegida" : ""}" data-valor="si">Sí</button>
       <button class="ds-opcion${valorPrevio === "no" ? " elegida" : ""}" data-valor="no">No</button></div>`;
+  } else if (p.tipo === "varias") {
+    const marcadas = Array.isArray(previa?.v) ? previa.v : [];
+    control = `<div class="ds-opciones">${p.opciones.map((o) => `<button class="ds-opcion ds-varias${marcadas.includes(o) ? " elegida" : ""}" data-valor="${escapar(o)}" aria-pressed="${marcadas.includes(o)}">${escapar(o)}</button>`).join("")}</div>`;
   } else if (p.tipo === "opciones") {
     control = `<div class="ds-opciones">${p.opciones.map((o) => `<button class="ds-opcion${valorPrevio === o ? " elegida" : ""}" data-valor="${escapar(o)}">${escapar(o)}</button>`).join("")}</div>`;
   } else {
@@ -178,7 +185,7 @@ function pantallaPregunta(id) {
     <div class="ds-acciones">
       <button class="ds-texto" id="ds-atras">${esPrimera ? "Inicio" : "← Atrás"}</button>
       <span>
-        ${["si_no", "opciones"].includes(p.tipo) || p.obligatoria ? "" : `<button class="ds-texto subrayado" id="ds-na" style="margin-right:14px;">No aplica</button>`}
+        ${["si_no", "opciones", "varias"].includes(p.tipo) || p.obligatoria ? "" : `<button class="ds-texto subrayado" id="ds-na" style="margin-right:14px;">No aplica</button>`}
         <button class="ds-boton" id="ds-siguiente" hidden>Siguiente</button>
       </span>
     </div>`;
@@ -198,7 +205,23 @@ function pantallaPregunta(id) {
     document.getElementById("ds-det").focus();
   };
 
-  if (p.tipo === "si_no" || p.tipo === "opciones") {
+  if (p.tipo === "varias") {
+    siguiente.hidden = false;
+    contenido.querySelectorAll(".ds-opcion").forEach((b) => {
+      b.onclick = () => {
+        const activa = !b.classList.contains("elegida");
+        b.classList.toggle("elegida", activa);
+        b.setAttribute("aria-pressed", activa);
+        error.hidden = true;
+      };
+    });
+    siguiente.onclick = () => {
+      const v = [...contenido.querySelectorAll(".ds-opcion.elegida")].map((b) => b.dataset.valor);
+      if (!v.length) return avisar("Marca al menos una.");
+      responder(p.id, { v });
+      avanzar(p.id);
+    };
+  } else if (p.tipo === "si_no" || p.tipo === "opciones") {
     contenido.querySelectorAll(".ds-opcion").forEach((b) => {
       b.onclick = () => {
         elegido = b.dataset.valor;
@@ -250,7 +273,7 @@ function selectorMes(nombre, valor, anioMinimo) {
     <div class="ds-mes">
       <select class="ds-campo" data-mes="${nombre}" aria-label="Mes">
         <option value="">Mes</option>
-        ${MESES_DS260.map((t, i) => `<option value="${i + 1}"${m === i + 1 ? " selected" : ""}>${t[0].toUpperCase() + t.slice(1)}</option>`).join("")}
+        ${MESES_FORM.map((t, i) => `<option value="${i + 1}"${m === i + 1 ? " selected" : ""}>${t[0].toUpperCase() + t.slice(1)}</option>`).join("")}
       </select>
       <select class="ds-campo" data-anio="${nombre}" aria-label="Año">
         <option value="">Año</option>
@@ -267,26 +290,26 @@ function leerMes(form, nombre) {
 
 function pantallaHistorial(p) {
   const items = () => [...(estado.respuestas[p.id]?.items || [])].sort((x, y) => (x.desde || "").localeCompare(y.desde || ""));
-  const inicio = ds260Inicio(p, estado.respuestas);
+  const inicio = formInicio(p, estado.respuestas);
   const anioMinimo = inicio ? Number(inicio.ym.slice(0, 4)) - 1 : new Date().getFullYear() - 60;
   const esPrimera = visibles()[0]?.id === p.id;
 
   const guia = !inicio ? "Empieza por la más vieja y sigue hasta hoy."
-    : p.desde === "16" ? `Empieza por dónde vivías el <b>${ds260Fecha(inicio.fecha)}</b>, cuando cumpliste 16, y sigue hasta hoy. Si te mudaste muchas veces, pon cada lugar con sus fechas.`
-    : `Desde <b>${ds260Mes(inicio.ym)}</b> hasta hoy. Si trabajaste en varios sitios, pon cada uno con sus fechas.`;
+    : p.desde === "16" ? `Empieza por dónde vivías el <b>${formFecha(inicio.fecha)}</b>, cuando cumpliste 16, y sigue hasta hoy. Si te mudaste muchas veces, pon cada lugar con sus fechas.`
+    : `Desde <b>${formMes(inicio.ym)}</b> hasta hoy. ${escapar(p.guia || "")}`;
 
   const pintar = (editando = null) => {
     const lista = items();
-    const huecos = ds260Huecos(lista, inicio?.ym);
+    const huecos = formHuecos(lista, inicio?.ym);
     const titulo = (i) => i[p.campos[0][0]] || "Sin nombre";
     const tarjetas = lista.map((i, n) => `
       <div class="ds-item">
-        <div class="ds-item-texto"><b>${escapar(titulo(i))}</b><small>${escapar(ds260Mes(i.desde))} – ${escapar(ds260Mes(i.hasta))}</small></div>
+        <div class="ds-item-texto"><b>${escapar(titulo(i))}</b><small>${escapar(formMes(i.desde))} – ${escapar(formMes(i.hasta))}</small></div>
         <button class="ds-texto subrayado" data-editar="${n}">Cambiar</button>
       </div>`).join("");
     const cobertura = !lista.length ? ""
-      : huecos.length ? `<p class="ds-hueco"><b>Te falta:</b> ${huecos.map((h) => `de ${ds260Mes(h.desde)} a ${ds260Mes(h.hasta)}`).join("; ")}.${p.desde === "16" ? " ¿Dónde vivías en esas fechas?" : " Si no trabajaste en esas fechas, está bien: sigue."}</p>`
-      : inicio ? `<p class="ds-cubierto">✓ Cubre desde ${ds260Mes(inicio.ym)} hasta hoy.</p>` : "";
+      : huecos.length ? `<p class="ds-hueco"><b>Te falta:</b> ${huecos.map((h) => `de ${formMes(h.desde)} a ${formMes(h.hasta)}`).join("; ")}.${p.hueco ? ` ${escapar(p.hueco)}` : ""}</p>`
+      : inicio ? `<p class="ds-cubierto">✓ Cubre desde ${formMes(inicio.ym)} hasta hoy.</p>` : "";
 
     contenido.innerHTML = `
       ${cabecera(p)}
@@ -320,7 +343,7 @@ function pantallaHistorial(p) {
   const formularioItem = (n) => {
     const lista = items();
     const item = n >= 0 ? lista[n] : {};
-    const huecos = ds260Huecos(lista, inicio?.ym);
+    const huecos = formHuecos(lista, inicio?.ym);
     const desdeSugerido = item.desde || (lista.length ? huecos[0]?.desde : inicio?.ym) || "";
     return `
       <form class="ds-item-form" id="ds-item-form" novalidate>
@@ -384,10 +407,10 @@ function pantallaPersonas(p) {
     contenido.innerHTML = `
       ${cabecera(p)}
       <h1>${escapar(p.texto)}</h1>
-      <p class="ds-ayuda">Pon cada uno con su nombre completo y su fecha de nacimiento.</p>
+      <p class="ds-ayuda">${escapar(p.ayuda || "Pon cada uno con su nombre completo y su fecha de nacimiento.")}</p>
       ${lista.length ? `<div class="ds-items">${lista.map((i, n) => `
         <div class="ds-item">
-          <div class="ds-item-texto"><b>${escapar(i.nombre)}</b><small>${escapar(ds260Fecha(i.nacimiento))}</small></div>
+          <div class="ds-item-texto"><b>${escapar(i.nombre)}</b><small>${escapar(formFecha(i.nacimiento))}${i.hijastro ? " · hijastro/a" : ""}</small></div>
           <button class="ds-texto subrayado" data-editar="${n}">Cambiar</button>
         </div>`).join("")}</div>` : ""}
       ${editando !== null ? `
@@ -396,6 +419,7 @@ function pantallaPersonas(p) {
           <input class="ds-campo" id="ds-p-nombre" type="text" autocomplete="off" value="${escapar(item.nombre || "")}" />
           <label class="ds-detalle-etiqueta" for="ds-p-nac">Fecha de nacimiento</label>
           <input class="ds-campo" id="ds-p-nac" type="date" max="${hoyIso()}" value="${escapar(item.nacimiento || "")}" />
+          ${p.hijastro ? `<label class="ds-check"><input type="checkbox" id="ds-p-hijastro"${item.hijastro ? " checked" : ""} /> Es hijastro o hijastra</label>` : ""}
           <div class="ds-item-botones">
             ${editando >= 0 ? `<button type="button" class="ds-texto subrayado ds-quitar" id="ds-quitar">Quitar</button>` : lista.length ? `<button type="button" class="ds-texto" id="ds-cancelar">Cancelar</button>` : "<span></span>"}
             <button type="submit" class="ds-boton">Guardar</button>
@@ -430,6 +454,7 @@ function pantallaPersonas(p) {
         if (!nombre) return avisar("Escribe el nombre completo.");
         if (!nacimiento || nacimiento > hoyIso() || nacimiento < "1900-01-01") return avisar("Revisa la fecha de nacimiento.");
         const nuevo = { nombre, nacimiento };
+        if (document.getElementById("ds-p-hijastro")?.checked) nuevo.hijastro = true;
         responder(p.id, { items: editando >= 0 ? lista.map((x, i) => (i === editando ? nuevo : x)) : [...lista, nuevo] });
         pintar();
       };
@@ -442,7 +467,7 @@ function pantallaPersonas(p) {
 
 function pantallaRevision() {
   const lista = visibles();
-  const filas = DS260_SECCIONES.map(([clave, nombre]) => {
+  const filas = F.secciones.map(([clave, nombre]) => {
     const deSeccion = lista.filter((p) => p.seccion === clave);
     if (!deSeccion.length) return "";
     const hechas = deSeccion.filter(respondida).length;
@@ -468,7 +493,7 @@ function pantallaRevision() {
     boton.textContent = "Enviando…";
     const guardado = await guardar();
     let r = null;
-    try { r = guardado ? await llamar("ds260_enviar") : null; } catch (err) { r = null; }
+    try { r = guardado ? await llamar(`${TIPO}_enviar`) : null; } catch (err) { r = null; }
     if (!r?.ok && r?.error !== "ya_enviado") {
       boton.disabled = false;
       boton.textContent = "Enviar a mi asesora";
@@ -501,7 +526,7 @@ function pantallaError() {
 async function iniciar() {
   if (!SESION) { location.href = "expediente.html"; return; }
   let r;
-  try { r = await llamar("ds260_ver"); } catch (e) { return; }
+  try { r = await llamar(`${TIPO}_ver`); } catch (e) { return; }
   if (!r?.ok) return pantallaError();
   estado.nombre = r.nombre || "";
   estado.respuestas = r.respuestas && typeof r.respuestas === "object" ? r.respuestas : {};

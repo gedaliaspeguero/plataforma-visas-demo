@@ -87,13 +87,13 @@ function pantallaCorreo(aviso = "") {
 
 async function entrarConEnlace(token, destino) {
   history.replaceState(null, "", location.pathname);
-  contenido.innerHTML = `<p class="subtitulo">${["ds160", "ds260"].includes(destino) ? "Abriendo tu formulario…" : "Abriendo tu expediente…"}</p>`;
+  contenido.innerHTML = `<p class="subtitulo">${["ds160", "ds260", "i130"].includes(destino) ? "Abriendo tu formulario…" : "Abriendo tu expediente…"}</p>`;
   const r = await llamar({ accion: "entrar", token });
   if (r.ok && r.sesion) {
     guardarSesion(r.sesion);
     // El correo del DS-160 lleva directo al formulario.
     if (destino === "ds160") { location.href = "ds160.html"; return; }
-    if (destino === "ds260") { location.href = "ds260.html"; return; }
+    if (["ds260", "i130"].includes(destino)) { location.href = `${destino}.html`; return; }
     return cargar();
   }
   pantallaCorreo("Ese enlace ya se usó o venció. Pide uno nuevo aquí abajo.");
@@ -223,14 +223,14 @@ function pintar(d) {
       ${d.ds160.estado === "enviado" ? "" : `<a class="boton-primario exp-ds160-boton" href="ds160.html">${d.ds160.respondidas ? "Seguir llenando" : "Llenar mi formulario"}</a>`}
     </section>` : ""}
 
-    ${d.ds260 ? `
+    ${(d.formularios || []).filter((f) => ["ds260", "i130"].includes(f.tipo)).map((f) => `
     <section class="exp-bloque exp-ds160">
-      <h2>Formulario DS-260</h2>
-      <p class="exp-vacio">${d.ds260.estado === "enviado"
+      <h2>Formulario ${escapar(f.nombre)}</h2>
+      <p class="exp-vacio">${f.estado === "enviado"
         ? "Ya se lo enviaste a tu asesora. Si necesitas cambiar algo, pídeselo por WhatsApp."
-        : d.ds260.respondidas ? `Llevas ${d.ds260.respondidas} de ${d.ds260.total} respuestas. Se guarda solo.` : "Tu asesora te lo envió. Puedes llenarlo con calma: se guarda solo."}</p>
-      ${d.ds260.estado === "enviado" ? "" : `<a class="boton-primario exp-ds160-boton" href="ds260.html">${d.ds260.respondidas ? "Seguir llenando" : "Llenar mi formulario"}</a>`}
-    </section>` : ""}
+        : f.respondidas ? `Llevas ${f.respondidas} de ${f.total} respuestas. Se guarda solo.` : "Tu asesora te lo envió. Puedes llenarlo con calma: se guarda solo."}</p>
+      ${f.estado === "enviado" ? "" : `<a class="boton-primario exp-ds160-boton" href="${f.tipo}.html">${f.respondidas ? "Seguir llenando" : "Llenar mi formulario"}</a>`}
+    </section>`).join("")}
 
     ${d.proceso_pagado === false ? `
     <p class="exp-aviso-pago">Tu proceso empieza cuando se confirme el pago de los honorarios. Mientras tanto, tu información queda guardada y nada se envía a la embajada.</p>` : `
