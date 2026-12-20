@@ -1806,3 +1806,34 @@ details.exps-grupo[open] > summary::before { transform: rotate(90deg); }
 .exps-form-aviso small { display: block; font-size: 13px; color: var(--muted, #6b6b6b); }
 .exps-form-ver { margin-left: auto; flex: none; font-weight: 700; color: #1f7a45; font-size: 14px; }
 .exps-vista .exps-ver-form { width: auto; margin: 6px 0 0; padding: 7px 12px; font-size: 13.5px; }
+
+/* =====================================================================
+   Pestaña Formularios (20 dic 2026)
+   ===================================================================== */
+.exps-vista .exps-mandar-form { width: auto; margin: 0 0 16px; padding: 10px 16px; }
+.form-tipo { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 6px; background: #eceae4; color: var(--text-muted); font-size: 11.5px; font-weight: 800; letter-spacing: 0.3px; vertical-align: 2px; }
+.form-tipo-ds260 { background: #1c2149; color: #fff; }
+.form-tipo-ds160 { background: #e6e8f4; color: #1c2149; }
+.form-tipo-consulta { background: #e3f3e8; color: #1f6b3a; }
+.form-pregunta { margin: 4px 0 12px; font-size: 16px; font-weight: 700; color: var(--ink); }
+.form-opciones { display: grid; gap: 10px; }
+.form-opcion, .form-cliente { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 14px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.form-opcion:hover, .form-cliente:hover { border-color: #1c2149; }
+.form-opcion b { font-size: 18px; }
+.form-opcion span, .form-cliente span { font-size: 13.5px; color: var(--text-muted); }
+.form-clientes { display: grid; gap: 8px; max-height: 46vh; margin: 10px 0; overflow-y: auto; }
+.form-nota { font-size: 13px; }
+.form-listo { text-align: center; padding: 6px 0 12px; }
+.form-listo-sello { display: grid; place-items: center; width: 52px; height: 52px; margin: 0 auto 10px; border-radius: 50%; background: #1f6b3a; color: #fff; font-size: 26px; }
+.form-lista-bloque { padding: 10px 0; border-top: 1px solid var(--border); }
+.form-lista-bloque .ds-respuesta-pregunta { margin: 0 0 8px; font-size: 14px; }
+.form-hueco { margin: 0 0 8px; padding: 8px 12px; border-radius: 8px; background: #fff4e0; color: #6b4300; font-size: 13.5px; font-weight: 600; }
+.form-item { margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fafaf7; }
+.form-item-fechas { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: #1c2149; }
+.form-dato { display: grid; grid-template-columns: 140px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 0; font-size: 14px; }
+.form-dato small { color: var(--text-muted); font-size: 12.5px; }
+.form-dato span { font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 560px) {
+  .form-dato { grid-template-columns: minmax(0, 1fr) auto; }
+  .form-dato small { grid-column: 1 / -1; margin-bottom: -6px; }
+}
