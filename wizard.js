@@ -658,7 +658,7 @@ const render = {
     if (!SUPABASE_CONFIGURADO) {
       c.innerHTML = `
         <h1>Falta conectar los horarios</h1>
-        <p class="subtitulo">Esta parte todavía no tiene el proyecto de Supabase configurado en <code>config.js</code>. Avísale a Gedalia.</p>
+        <p class="subtitulo">Esta parte todavía no tiene el proyecto de Supabase configurado en <code>config.js</code>. Avísale a Gedalías.</p>
       `;
       return;
     }

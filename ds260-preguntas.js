@@ -1,6 +1,6 @@
 // ds260-preguntas.js — el cuestionario DS-260 (6 pasos) que llena el cliente.
 //
-// Sale de la lista de Gedalia (20 dic 2026). Se juntaron dos cosas para no
+// Sale de la lista de Gedalías (20 dic 2026). Se juntaron dos cosas para no
 // preguntar dos veces: las direcciones de los últimos 5 años van dentro de
 // "desde los 16", y "¿papá y mamá están vivos?" va en la parte de cada uno.
 // Las respuestas se guardan por "id": no renumerar ni reutilizar ids.

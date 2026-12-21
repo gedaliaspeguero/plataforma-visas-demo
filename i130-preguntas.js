@@ -1,6 +1,6 @@
 // i130-preguntas.js — el cuestionario I-130 (iniciar la petición).
 //
-// Sale de la lista de Gedalia (20 dic 2026): datos del peticionario (el que
+// Sale de la lista de Gedalías (20 dic 2026): datos del peticionario (el que
 // pide, en EE. UU.) y del beneficiario (al que piden), y el contacto de los
 // dos. Lo llena el cliente del expediente; por eso las preguntas hablan "del
 // peticionario" y "del beneficiario", no de "tú".

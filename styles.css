@@ -1837,3 +1837,18 @@ details.exps-grupo[open] > summary::before { transform: rotate(90deg); }
   .form-dato { grid-template-columns: minmax(0, 1fr) auto; }
   .form-dato small { grid-column: 1 / -1; margin-bottom: -6px; }
 }
+
+/* Pestaña Finanzas (solo admin): reparto del mes */
+.fin-este { margin-left: 6px; padding: 3px 9px; border-radius: 999px; background: #eef0fb; color: #1c2149; font-size: 12px; font-weight: 700; vertical-align: middle; }
+.fin-vista .fact-total-grande { margin-bottom: 12px; }
+.fin-alerta { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #fdf0e6; color: #8a4b12; font-size: 14px; }
+.fin-titulo { margin: 22px 0 8px; font-size: 16px; color: #1c2149; }
+.fin-bloque { border: 1.5px solid var(--border); border-radius: 14px; background: var(--card); padding: 4px 16px; }
+.fin-fila { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.fin-fila:last-child { border-bottom: none; }
+.fin-fila span { min-width: 0; overflow-wrap: anywhere; }
+.fin-fila i { font-style: normal; color: var(--text-muted); font-size: 13px; margin-left: 4px; }
+.fin-fila b { flex: none; font-variant-numeric: tabular-nums; }
+.fin-resta b { color: var(--text-muted); font-weight: 600; }
+.fin-total span, .fin-total b { font-weight: 800; color: #1c2149; }
+.fin-nota { margin: 8px 2px 8px; font-size: 13px; color: var(--text-muted); }

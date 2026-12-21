@@ -47,7 +47,7 @@ const FORMATOS_NUMERO_CASO = {
     digitos: 10,
     nombre: "número de recibo de USCIS"
   },
-  // IVSCA confirmado por Gedalia el 7 ago 2026 (se había dudado con EVSCA).
+  // IVSCA confirmado por Gedalías el 7 ago 2026 (se había dudado con EVSCA).
   INVOICE: { prefijos: ["IVSCA"], digitos: 11, nombre: "número de invoice" }
 };
 
