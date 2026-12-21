@@ -5,7 +5,9 @@ const vieneDeEvaluacion = parametrosEntrada.get("origen") === "evaluacion";
 
 function leerDatoTemporal(clave) {
   try {
-    return sessionStorage.getItem(clave) || "";
+    const valor = sessionStorage.getItem(clave) || "";
+    sessionStorage.removeItem(clave);
+    return valor;
   } catch (e) {
     return "";
   }
@@ -189,6 +191,12 @@ function pantalla(nombre, empujarHistorial = true) {
     progreso.setAttribute("aria-valuemin", "1");
     progreso.setAttribute("aria-valuemax", String(totalPasos));
     progreso.setAttribute("aria-valuenow", String(pasoActual));
+    const pasoTexto = `Paso ${pasoActual} de ${totalPasos}`;
+    progreso.setAttribute("aria-valuetext", pasoTexto);
+    const etiqueta = document.createElement("span");
+    etiqueta.textContent = pasoTexto;
+    etiqueta.setAttribute("aria-hidden", "true");
+    progreso.appendChild(etiqueta);
     for (let i = 1; i <= totalPasos; i++) {
       const barra = document.createElement("div");
       barra.className = "progreso-paso" + (i <= pasoActual ? " activo" : "");
@@ -689,12 +697,14 @@ const render = {
 
       if (todos.length === 0) {
         lista.innerHTML = `<p class="subtitulo">No hay horarios libres por ahora. Escríbenos y te avisamos apenas se abra un espacio.</p>`;
+        ayudaHorarios(lista);
         return;
       }
       if (dias.length === 0) {
         // Sin "el" delante: nombreDelDia puede devolver "Hoy" o "Mañana", y
         // "es el Mañana" queda mal escrito.
         lista.innerHTML = `<p class="subtitulo">Tu cita en el consulado es ${nombreDelDia(tope).replace(/^./, (letra) => letra.toLowerCase())} y no nos queda ningún horario libre antes de esa fecha. Escríbenos: buscamos cómo atenderte a tiempo.</p>`;
+        ayudaHorarios(lista);
         return;
       }
       lista.innerHTML = "";
@@ -711,6 +721,7 @@ const render = {
           const boton = document.createElement("button");
           boton.className = "opcion";
           boton.style.padding = "10px 14px";
+          boton.setAttribute("aria-label", `${formatearHora12(hora)}, ${formatearFechaCompleta(dia.fecha)}`);
           boton.innerHTML = `<span class="opcion-titulo">${formatearHora12(hora)}</span>`;
           boton.onclick = () => {
             estado.fecha = dia.fecha;
@@ -727,7 +738,8 @@ const render = {
         <p class="subtitulo">No pudimos cargar los horarios. Revisa tu conexión e intenta de nuevo.</p>
         <button class="boton-secundario" id="btn-reintentar-horarios">Volver a intentar</button>
       `;
-      document.getElementById("btn-reintentar-horarios").onclick = () => render.fecha();
+      lista.querySelector("#btn-reintentar-horarios").onclick = () => render.fecha();
+      ayudaHorarios(lista);
     }
   },
 
@@ -927,11 +939,22 @@ const ERRORES_SOLICITUD = {
   solo_consulta: "Este trámite comienza con una consulta. Vuelve al inicio y elige la Orientación, por favor.",
 };
 
+function ayudaHorarios(lista) {
+  const enlace = document.createElement("a");
+  enlace.className = "boton-secundario";
+  enlace.href = `https://wa.me/${WHATSAPP_NEGOCIO}?text=${encodeURIComponent("Hola, necesito ayuda para encontrar un horario de consulta.")}`;
+  enlace.target = "_blank";
+  enlace.rel = "noopener noreferrer";
+  enlace.textContent = "Consultar horarios por WhatsApp";
+  lista.appendChild(enlace);
+}
+
 function pantallaSolicitar(c) {
   const estiloCampo = "padding:16px 18px; border:1.5px solid var(--gris-claro); border-radius:var(--radio); font-size:16px; font-family:inherit;";
   c.innerHTML = `
     <h1>¿A nombre de quién es la cita?</h1>
     <p class="subtitulo">${formatearFechaCompleta(estado.fecha)} a las ${formatearHora12(estado.hora)}, hora de República Dominicana.</p>
+    <p class="subtitulo">Usaremos estos datos para gestionar tu cita y contactarte por WhatsApp o correo.</p>
     <div class="opciones" style="margin-bottom:20px;">
       <label class="campo-etiqueta" for="input-nombre">Nombre completo</label>
       <input id="input-nombre" type="text" placeholder="Escribe tu nombre" autocomplete="name" aria-describedby="error-datos" style="${estiloCampo}" />

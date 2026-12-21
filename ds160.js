@@ -15,7 +15,10 @@
 const contenido = document.getElementById("ds-contenido");
 const indicador = document.getElementById("ds-guardado");
 const CLAVE_SESION = "tvl-expediente-sesion";
-const CLAVE_LOCAL = "tvl-ds160-respaldo";
+// Descartar respaldos antiguos sin identidad; el borrador solo vive en memoria.
+for (const tipo of ["ds160", "ds260", "i130"]) {
+  try { localStorage.removeItem(`tvl-${tipo}-respaldo`); } catch (e) { /* almacenamiento bloqueado */ }
+}
 const FUNCION = `${SUPABASE_FUNCTIONS_URL}/visas-expediente`;
 
 function leerSesion() {
@@ -31,13 +34,20 @@ function escapar(texto) {
 }
 
 async function llamar(accion, extra = {}) {
+  if (!sesionActiva()) throw new Error("sesion_cambiada");
   const r = await fetch(FUNCION, {
     method: "POST",
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ accion, sesion: SESION, ...extra }),
   });
   const datos = await r.json().catch(() => ({ error: "error_interno" }));
-  if (r.status === 401 || datos?.error === "sesion_vencida") { location.href = "expediente.html"; throw new Error("sesion_vencida"); }
+  if (!sesionActiva()) throw new Error("sesion_cambiada");
+  if (r.status === 401 || datos?.error === "sesion_vencida") {
+    try { localStorage.removeItem(CLAVE_SESION); } catch (e) { /* almacenamiento bloqueado */ }
+    invalidar();
+    throw new Error("sesion_vencida");
+  }
+  if (!r.ok && datos?.error !== "ya_enviado") throw new Error("error_guardado");
   return datos;
 }
 
@@ -46,36 +56,85 @@ async function llamar(accion, extra = {}) {
 const respondida = (id) => estado.respuestas[id] !== undefined;
 const cuantasRespondidas = () => DS160_PREGUNTAS.filter((p) => respondida(p.id)).length;
 
-function copiaLocal(guardar) {
-  try {
-    if (guardar) localStorage.setItem(CLAVE_LOCAL, JSON.stringify(estado.respuestas));
-    else return JSON.parse(localStorage.getItem(CLAVE_LOCAL) || "null");
-  } catch (e) { return null; }
+let invalidada = false;
+let enviando = false;
+let reintento;
+
+function invalidar() {
+  if (invalidada) return;
+  invalidada = true;
+  clearTimeout(reintento);
+  estado.pendiente = false;
+  estado.respuestas = {};
+  estado.nombre = "";
+  contenido.replaceChildren();
+  indicador.textContent = "";
+  location.replace("expediente.html");
 }
 
-// Una sola escritura a la vez; si llega otra mientras tanto, se manda al terminar.
-async function guardar() {
-  copiaLocal(true);
-  if (estado.guardando) { estado.pendiente = true; return estado.guardando; }
-  indicador.textContent = "Guardando…";
-  estado.guardando = (async () => {
-    try {
-      const r = await llamar("ds160_guardar", { respuestas: estado.respuestas, respondidas: cuantasRespondidas(), total: DS160_PREGUNTAS.length });
-      indicador.textContent = r?.ok ? "Guardado" : r?.error === "ya_enviado" ? "Ya enviado" : "Sin guardar";
-      return Boolean(r?.ok);
-    } catch (e) {
-      indicador.textContent = "Sin conexión: se guarda al volver";
-      return false;
-    } finally {
-      estado.guardando = null;
-      if (estado.pendiente) { estado.pendiente = false; guardar(); }
-    }
-  })();
+function sesionActiva() {
+  if (!SESION || leerSesion() !== SESION) invalidar();
+  return !invalidada;
+}
+
+window.addEventListener("storage", (e) => {
+  if (e.key === null || (e.key === CLAVE_SESION && e.newValue !== SESION)) invalidar();
+});
+window.addEventListener("pageshow", sesionActiva);
+window.addEventListener("beforeunload", (e) => {
+  if (!invalidada && (estado.pendiente || estado.guardando || enviando)) {
+    e.preventDefault();
+    e.returnValue = true;
+  }
+});
+
+// Todos los consumidores esperan la cola completa, incluida la última edición.
+function guardar() {
+  if (estado.enviado || !sesionActiva()) return false;
+  clearTimeout(reintento);
+  if (!estado.guardando) estado.guardando = vaciarCola();
   return estado.guardando;
 }
-window.addEventListener("online", () => { if (!estado.enviado) guardar(); });
+
+async function vaciarCola() {
+  indicador.textContent = "Guardando…";
+  try {
+    while (estado.pendiente && sesionActiva()) {
+      estado.pendiente = false;
+      let r;
+      try {
+        r = await llamar("ds160_guardar", { respuestas: estado.respuestas, respondidas: cuantasRespondidas(), total: DS160_PREGUNTAS.length });
+      } catch (e) {
+        if (invalidada) return false;
+      }
+      if (r?.error === "ya_enviado") {
+        estado.enviado = true;
+        estado.pendiente = false;
+        pantallaEnviado();
+        return false;
+      }
+      if (estado.pendiente) continue;
+      if (!r?.ok) {
+        estado.pendiente = true;
+        indicador.textContent = "Sin guardar. Mantén esta página abierta.";
+        if (!r || r.error === "error_interno") reintento = setTimeout(guardar, 10000);
+        return false;
+      }
+    }
+    if (invalidada) return false;
+    indicador.textContent = "Guardado";
+    return true;
+  } finally {
+    estado.guardando = null;
+  }
+}
+window.addEventListener("online", () => {
+  if (estado.pendiente && !enviando) guardar();
+});
 
 function responder(id, valor) {
+  if (enviando || estado.enviado || !sesionActiva()) return;
+  estado.pendiente = true;
   estado.respuestas[id] = valor;
   guardar();
 }
@@ -237,13 +296,25 @@ function pantallaRevision() {
   contenido.querySelectorAll("[data-ir]").forEach((b) => { b.onclick = () => pantallaPregunta(Number(b.dataset.ir)); });
   document.getElementById("ds-inicio").onclick = pantallaInicio;
   document.getElementById("ds-enviar").onclick = async (e) => {
+    if (enviando || estado.enviado || !sesionActiva()) return;
+    enviando = true;
+    contenido.inert = true;
     const boton = e.currentTarget;
     const error = document.getElementById("ds-error");
     boton.disabled = true;
     boton.textContent = "Enviando…";
+    if (!estado.guardando) estado.pendiente = true;
     const guardado = await guardar();
+    if (invalidada || estado.enviado) {
+      enviando = false;
+      contenido.inert = false;
+      return;
+    }
     let r = null;
     try { r = guardado ? await llamar("ds160_enviar") : null; } catch (err) { r = null; }
+    enviando = false;
+    contenido.inert = false;
+    if (invalidada) return;
     if (!r?.ok && r?.error !== "ya_enviado") {
       boton.disabled = false;
       boton.textContent = "Enviar a mi asesora";
@@ -252,7 +323,6 @@ function pantallaRevision() {
       return;
     }
     estado.enviado = true;
-    try { localStorage.removeItem(CLAVE_LOCAL); } catch (err) { /* sin memoria local */ }
     pantallaEnviado();
   };
 }
@@ -277,17 +347,19 @@ function pantallaError() {
 async function iniciar() {
   if (!SESION) { location.href = "expediente.html"; return; }
   let r;
-  try { r = await llamar("ds160_ver"); } catch (e) { return; }
+  try { r = await llamar("ds160_ver"); } catch (e) {
+    if (invalidada) return;
+    contenido.innerHTML = `<h1>No pudimos abrir el formulario</h1>
+      <p class="ds-ayuda" role="alert">Revisa tu conexión y vuelve a intentarlo.</p>
+      <button class="ds-boton ancho" type="button">Volver a intentar</button>
+      <a class="ds-texto" href="expediente.html">Volver a mi expediente</a>`;
+    contenido.querySelector("button").onclick = () => location.reload();
+    return;
+  }
   if (!r?.ok) return pantallaError();
   estado.nombre = r.nombre || "";
   estado.respuestas = r.respuestas && typeof r.respuestas === "object" ? r.respuestas : {};
   if (r.estado === "enviado") { estado.enviado = true; return pantallaEnviado(); }
-  // Si el teléfono guardó respuestas sin conexión, se recuperan.
-  const local = copiaLocal(false);
-  if (local && Object.keys(local).length > Object.keys(estado.respuestas).length) {
-    estado.respuestas = { ...estado.respuestas, ...local };
-    guardar();
-  }
   pantallaInicio();
 }
 

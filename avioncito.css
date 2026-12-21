@@ -390,6 +390,21 @@ body.quiz-cielo .pase .pillar-summary:nth-child(4) { animation-delay: 1.15s; }
 body.quiz-cielo .pase .risk-card { margin-bottom: 0; }
 
 body.quiz-cielo .result-actions { margin-top: 22px; }
+body.quiz-cielo .quiz-permiso {
+  color: white;
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+  padding: 8px 0;
+}
+body.quiz-cielo .quiz-permiso input {
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin: 0 6px 0 0;
+}
+body.quiz-cielo .pase .pillar-tier-note { font-size: 15px; line-height: 1.45; }
 
 /* Confeti de colores al llegar al resultado. */
 .confeti {

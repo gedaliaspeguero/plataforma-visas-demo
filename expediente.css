@@ -15,7 +15,9 @@
 .exp-pantalla h1 { margin: 0 0 8px; font-family: Georgia, "Times New Roman", serif; font-size: 30px; line-height: 1.15; color: var(--ink); }
 
 .exp-form { margin: 22px 0 18px; }
-.exp-form .boton-primario { margin-top: 14px; }
+.exp-form .boton-primario { margin-top: 14px; background: #b3141c; }
+.exp-form .boton-primario:active { background: #901017; }
+.exp-form .boton-primario:focus-visible { outline: 3px solid #1c2149; outline-offset: 3px; }
 .exp-error { margin: 10px 0 0; color: var(--coral-dark); font-weight: 600; }
 .exp-aviso { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: #fdf1ee; color: var(--coral-dark); font-weight: 600; }
 .exp-privacidad { margin: 22px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }

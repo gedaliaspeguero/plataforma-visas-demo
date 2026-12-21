@@ -21,8 +21,26 @@ function escapar(texto) {
 function leerSesion() {
   try { return localStorage.getItem(CLAVE_SESION); } catch (e) { return null; }
 }
+function limpiarRespaldos() {
+  for (const tipo of ["ds160", "ds260", "i130"]) {
+    try { localStorage.removeItem(`tvl-${tipo}-respaldo`); } catch (e) { /* almacenamiento bloqueado */ }
+  }
+}
+limpiarRespaldos();
+let sesionVisible = leerSesion();
+
+function verificarCambioSesion() {
+  if (sesionVisible === leerSesion()) return;
+  document.body.replaceChildren();
+  location.replace("expediente.html");
+}
+window.addEventListener("storage", verificarCambioSesion);
+window.addEventListener("pageshow", verificarCambioSesion);
+
 function guardarSesion(valor) {
+  limpiarRespaldos();
   try { valor ? localStorage.setItem(CLAVE_SESION, valor) : localStorage.removeItem(CLAVE_SESION); } catch (e) { /* sin memoria: pedirá el enlace otra vez */ }
+  sesionVisible = leerSesion();
 }
 
 async function llamar(cuerpo) {
@@ -59,7 +77,7 @@ function pantallaCorreo(aviso = "") {
       <p class="exp-error" id="exp-error" role="alert" hidden></p>
       <button class="boton-primario" type="submit">Enviarme el enlace</button>
     </form>
-    <p class="exp-privacidad">Tu expediente solo lo ven tú y tu asesora. Los documentos se guardan cifrados y nunca quedan en un enlace público.</p>
+    <p class="exp-privacidad">El acceso al expediente está reservado para ti, las asesoras autorizadas y administración. En un dispositivo compartido, cierra tu sesión al terminar.</p>
   `;
   const form = document.getElementById("exp-form");
   form.onsubmit = async (evento) => {
@@ -78,7 +96,7 @@ function pantallaCorreo(aviso = "") {
     contenido.innerHTML = `
       <h1>Revisa tu correo</h1>
       <p class="subtitulo">Si <b>${escapar(email)}</b> tiene un expediente con nosotros, te llegó un enlace para entrar. Sirve una sola vez y por 30 minutos.</p>
-      <p class="exp-privacidad">¿No te llegó? Mira en correo no deseado. Si sigue sin llegar, puede que tu expediente esté con otro correo: escríbenos por WhatsApp.</p>
+      <p class="exp-privacidad">¿No te llegó? Revisa el correo no deseado o <a href="https://wa.me/${WHATSAPP_NEGOCIO}" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a>.</p>
       <button class="boton-secundario" id="exp-otra-vez">Probar con otro correo</button>
     `;
     document.getElementById("exp-otra-vez").onclick = () => pantallaCorreo();
@@ -136,7 +154,7 @@ async function pantallaInvitacion(token) {
       <p class="exp-error" id="exp-error" role="alert" hidden></p>
       <button class="boton-primario" type="submit">Crear mi expediente</button>
     </form>
-    <p class="exp-privacidad">Tu expediente solo lo ven tú y tu asesora. Los documentos se guardan cifrados y nunca quedan en un enlace público.</p>
+    <p class="exp-privacidad">El acceso al expediente está reservado para ti, las asesoras autorizadas y administración. En un dispositivo compartido, cierra tu sesión al terminar.</p>
   `;
   const form = document.getElementById("exp-form");
   form.onsubmit = async (evento) => {
@@ -188,8 +206,9 @@ async function cargar() {
   const sesion = leerSesion();
   if (!sesion) return pantallaCorreo();
   const r = await llamar({ accion: "ver", sesion });
+  if (leerSesion() !== sesion) return;
   if (!r.ok) {
-    guardarSesion(null);
+    if (leerSesion() === sesion) guardarSesion(null);
     return pantallaCorreo(r.error === "sesion_vencida" ? "Tu sesión venció. Pide un enlace nuevo." : "");
   }
   pintar(r);
@@ -277,12 +296,15 @@ function pintar(d) {
       ${citas.map((c) => `<a class="exp-cita" href="${escapar(c.enlace)}"><span>${escapar(fechaBonita(c.fecha).replace(/^./, (l) => l.toUpperCase()))} · ${horaBonita(c.hora)}</span><small>${c.servicio === "proceso" ? "Iniciar Proceso" : "Orientación"} · ${escapar(c.tramite)}${c.estado === "cancelada" ? " · cancelada" : ""}</small></a>`).join("")}
     </section>` : ""}
 
-    <p class="exp-privacidad">Tu expediente solo lo ven tú y tu equipo de asesoras. Los documentos se guardan cifrados y cada vez que abres uno se crea un enlace que caduca en minutos.</p>
+    <p class="exp-privacidad">El acceso al expediente está reservado para ti, las asesoras autorizadas y administración. En un dispositivo compartido, cierra tu sesión al terminar. Los enlaces para abrir documentos caducan en minutos.</p>
   `;
 
   document.getElementById("exp-salir").onclick = async () => {
-    await llamar({ accion: "salir", sesion: leerSesion() });
+    const sesion = leerSesion();
     guardarSesion(null);
+    llamar({ accion: "salir", sesion }).catch(() => {
+      if (!leerSesion()) pantallaCorreo("Sesión cerrada en este dispositivo. No se pudo confirmar el cierre en el servidor.");
+    });
     pantallaCorreo("Saliste de tu expediente.");
   };
   contenido.querySelectorAll("[data-doc]").forEach((b) => { b.onclick = () => abrirDocumento(b); });

@@ -608,6 +608,8 @@ h1[tabindex="-1"]:focus {
 .pie-enlaces { display: grid; grid-template-columns: repeat(2, auto); gap: 10px 28px; }
 .pie-enlaces a { color: rgba(255, 255, 255, 0.72); font-size: 11px; text-decoration: none; }
 .pie-legal { max-width: 430px; margin: 0; justify-self: end; }
+.pie-legal p { margin: 0; }
+.pie-legal p + p { margin-top: 12px; color: var(--blanco); }
 
 @media (max-width: 980px) {
   .hero { min-height: 740px; padding-left: 6vw; padding-right: 6vw; }
@@ -1047,7 +1049,9 @@ h1[tabindex="-1"]:focus {
   padding: 24px 22px 48px;
 }
 
-.progreso { display: flex; gap: 6px; margin-bottom: 28px; }
+.progreso { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+.progreso > span { font-size: 14px; font-weight: 700; margin-right: 6px; }
+#lista-fechas a.boton-secundario { display: block; text-align: center; margin-top: 14px; }
 
 .progreso-paso { flex: 1; height: 4px; border-radius: 2px; background: var(--gris-claro); }
 .progreso-paso.activo { background: var(--acento); }
@@ -1055,9 +1059,11 @@ h1[tabindex="-1"]:focus {
 .volver {
   background: none;
   border: none;
-  color: var(--gris);
-  font-size: 15px;
-  padding: 8px 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 12px 8px 0;
   margin-bottom: 8px;
   align-self: flex-start;
   cursor: pointer;
@@ -1285,10 +1291,21 @@ h1[tabindex="-1"]:focus {
   .landing .barra .barra-cta { min-height: 42px; font-size: 13px; padding: 9px 12px; }
 }
 
-@media (max-width: 420px) {
-  /* En celulares angostos el nombre no cabe junto al botón: queda el emblema. */
-  .landing .barra-landing .barra-marca span { display: none; }
-  .landing .barra-landing .barra-emblema { height: 40px; }
+@media (max-width: 460px) {
+  .landing .barra-landing { gap: 8px; padding-inline: 12px; }
+  .landing .barra-landing .barra-marca span {
+    max-width: 6em;
+    white-space: normal;
+    text-wrap: balance;
+    line-height: 1.1;
+  }
+  .landing .barra-landing .barra-emblema { height: 32px; }
+}
+
+@media (max-width: 375px) {
+  .landing .hero h1 { font-size: 38px; }
+  .landing .equipo-copy h2, .landing .seccion-titulo, .landing .cierre h2 { font-size: 32px; }
+  .landing .barra .barra-cta { padding-inline: 8px; font-size: 12px; }
 }
 
 /* =====================================================================
@@ -1345,10 +1362,6 @@ h1[tabindex="-1"]:focus {
 @media (max-width: 980px) {
   .versiculo { margin-left: 42px; font-size: 12.5px; }
 }
-@media (max-width: 420px) {
-  /* Solo queda el emblema arriba: la cita va justo debajo de él. */
-  .versiculo { margin-left: 0; font-size: 12px; }
-}
 
 /* ---- botón del test: arcoíris con ruido, como la estrella de las carreras ---- */
 .btn-estrella {
@@ -1357,7 +1370,7 @@ h1[tabindex="-1"]:focus {
   overflow: hidden;
   border: none !important;
   color: var(--blanco) !important;
-  background: linear-gradient(90deg, #e3262e, #f26b1d, #d99a00, #1f9d55, #1f7ae0, #7b3fe4, #d6339c, #e3262e) !important;
+  background: linear-gradient(90deg, #a21422, #963608, #795000, #126139, #154f99, #5924a6, #941b62, #a21422) !important;
   background-size: 300% 100% !important;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   /* El brillo de alrededor va fijo: animar una sombra obliga a repintar en cada cuadro. */
@@ -1372,7 +1385,7 @@ h1[tabindex="-1"]:focus {
   z-index: -1;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px;
-  opacity: 0.5;
+  opacity: 0.06;
   mix-blend-mode: overlay;
   animation: estrella-ruido 0.3s steps(3) infinite;
 }
@@ -1385,7 +1398,7 @@ h1[tabindex="-1"]:focus {
   left: -60%;
   z-index: -1;
   width: 40%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
   transform: skewX(-20deg);
   animation: estrella-destello 2.4s ease-in-out infinite;
 }
@@ -1448,7 +1461,31 @@ h1[tabindex="-1"]:focus {
   -webkit-backdrop-filter: blur(6px);
 }
 .barra-expediente { order: 2; }
-.barra-expediente:hover { background: rgba(255, 255, 255, 0.16); }
+.barra-expediente:hover { background: var(--petroleo); }
+.landing .hero-eyebrow { color: #ff989e; }
+.landing :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--blanco);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--petroleo);
+}
+
+/* La navegación queda fuera de la foto para no tapar las caras. */
+@media (min-width: 701px) {
+  .landing .hero-foto { top: 106px; background-position: right top; }
+  .landing .hero::after {
+    background: linear-gradient(to right, var(--tinta), rgba(8, 14, 15, 0.74) 40%, rgba(8, 14, 15, 0.12) 70%);
+  }
+}
+@media (min-width: 981px) and (max-width: 1100px) {
+  .barra-landing .barra-marca { font-size: 23px; }
+  .barra-menu a { padding-inline: 9px; }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .landing .hero { min-height: 720px; padding-block: 150px 56px; }
+  .landing .hero-contenido { width: 48%; }
+  .landing .hero h1 { font-size: 44px; }
+  .landing .hero-acciones { display: grid; max-width: 320px; }
+}
 @media (max-width: 700px) {
   .barra-expediente { min-height: 30px; padding: 5px 10px; font-size: 11px; }
 }

@@ -203,12 +203,22 @@ function filaResumen(etiqueta, valor) {
   return `<div class="resumen-fila"><span class="resumen-etiqueta">${etiqueta}</span><span class="resumen-valor">${escapeHtmlSimple(valor)}</span></div>`;
 }
 
+function ayudaCita(c, titulo, detalle, reintentar = false) {
+  c.innerHTML = `<h1>${titulo}</h1><p class="subtitulo">${detalle}</p>
+    <div class="opciones">
+      ${reintentar ? '<button type="button" class="boton-primario">Volver a intentar</button>' : ""}
+      <a class="boton-secundario" href="${enlaceWhatsapp("Hola, necesito ayuda para recuperar el enlace de mi cita.")}" target="_blank" rel="noopener noreferrer">Recuperar enlace por WhatsApp</a>
+      <a href="index.html">Volver al inicio</a>
+    </div>`;
+  if (reintentar) c.querySelector("button").onclick = () => location.reload();
+}
+
 async function mostrarEstadoCita() {
   const c = document.getElementById("contenido");
   const token = new URLSearchParams(window.location.search).get("token");
 
   if (!token) {
-    c.innerHTML = `<h1>Falta el código de tu cita</h1><p class="subtitulo">Abre el enlace completo que te enviamos por WhatsApp.</p>`;
+    ayudaCita(c, "Falta el código de tu cita", "Abre el enlace completo que recibiste o pídenos que te lo reenviemos.");
     return;
   }
   if (!SUPABASE_CONFIGURADO) {
@@ -219,7 +229,7 @@ async function mostrarEstadoCita() {
   try {
     const resultado = await llamarRPC("visas_get_cita_por_token", { p_token: token });
     if (!resultado.ok) {
-      c.innerHTML = `<h1>No encontramos esa cita</h1><p class="subtitulo">Revisa el link o escríbenos.</p>`;
+      ayudaCita(c, "No encontramos esa cita", "Comprueba que abriste el enlace completo.");
       return;
     }
     if (mostrarSolicitud(c, resultado)) return;
@@ -275,7 +285,7 @@ async function mostrarEstadoCita() {
     prepararInvitacion(resultado.invitado_token);
   } catch (e) {
     console.error(e);
-    c.innerHTML = `<h1>No pudimos cargar tu cita</h1><p class="subtitulo">Intenta de nuevo en un momento.</p>`;
+    ayudaCita(c, "No pudimos cargar tu cita", "Revisa tu conexión e inténtalo de nuevo.", true);
   }
 }
 

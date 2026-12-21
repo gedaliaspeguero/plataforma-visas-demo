@@ -1,16 +1,4 @@
-// evaluacion.js — el quiz integrado en la plataforma. La matriz de puntos vive
-// en scoring.js y se usa solo para ordenar las áreas que conviene revisar.
-// El CTA principal del resultado depende del sitio: en el público (agenda por
-// WhatsApp) envía el resultado por chat; en el privado abre el agendador y el
-// resultado viaja pegado a la cita.
-
-// En el sitio público (config.demo.js) se agenda por WhatsApp: el resultado
-// se envía por chat en vez de abrir el agendador.
-const MODO_WHATSAPP = typeof AGENDA_POR_WHATSAPP !== "undefined" && AGENDA_POR_WHATSAPP === true;
-// El panel privado de las asesoras: el resultado del test le llega por WhatsApp
-// como un enlace azul a esta página, que lo abre ya explicado.
-const ENLACE_PANEL = "https://panel.tuviajelegal.com/panel.html";
-
+// Evaluación local. Compartir el perfil requiere autorización expresa.
 const TEXTOS = {
   WHATSAPP_NUMBER: typeof WHATSAPP_NEGOCIO !== "undefined" ? WHATSAPP_NEGOCIO : "18098620377",
   BRAND_NAME: "Tu Viaje Legal 360",
@@ -19,42 +7,24 @@ const TEXTOS = {
     eyebrow: "Visa B1/B2 para Estados Unidos — gratis",
     headline: "Descubre qué conviene revisar antes de solicitar tu visa.",
     stat: "Esta evaluación organiza la información inicial de tu perfil. La decisión final siempre corresponde al consulado.",
-    sub: "12 preguntas rápidas para identificar qué información tienes clara y qué conviene revisar con un asesor. Sin compromiso.",
+    sub: "Preguntas que se adaptan a tus respuestas para identificar qué información tienes clara y qué conviene revisar con un asesor. Sin compromiso.",
     ctaStart: "Evaluar mi perfil gratis — 2 minutos",
   },
 
   NAME_CAPTURE: {
     headline: "¿Cómo te llamas?",
-    sub: "Para personalizar tu evaluación. Es opcional.",
+    sub: "Puedes usar un apodo o dejarlo en blanco.",
     placeholder: "Tu nombre",
     ctaContinue: "Continuar",
     ctaSkip: "Saltar este paso",
   },
 
   RESULT: {
-    pillarTierNote: {
-      fuerte: "La información que diste en esta área está bastante clara.",
-      medio: "Hay información de esta área que conviene revisar.",
-      riesgo: "Esta área merece una revisión cuidadosa antes de avanzar.",
-    },
-    bandLabels: {
-      fuerte: "Tienes una buena base para orientarte",
-      medio: "Hay varios puntos que conviene aclarar",
-      riesgo: "Conviene revisar tu situación antes de avanzar",
-    },
-    bandTaglines: {
-      fuerte: "Tus respuestas permiten identificar un punto de partida. Un asesor puede confirmar qué aplica realmente a tu caso.",
-      medio: "Tus respuestas dejan algunas áreas abiertas. Revisarlas antes de solicitar puede ayudarte a tomar mejores decisiones.",
-      riesgo: "Tus respuestas necesitan contexto profesional antes de decidir el siguiente paso o pagar tasas oficiales.",
-    },
-    nextStep: "Siguiente paso recomendado: revisa estas áreas con un asesor antes de tomar decisiones sobre tu solicitud.",
     ctaAgendar: "Agendar mi consulta con un experto",
-    ctaWhatsapp: "Prefiero escribir por WhatsApp",
-    ctaWhatsappPrincipal: "Hablar con un asesor por WhatsApp",
+    ctaWhatsapp: "Hablar con un asesor por WhatsApp",
     ctaShare: "Compartir este test",
     shareText: "Hice el test de Tu Viaje Legal 360 para evaluar mi perfil de visa. Pruébalo:",
-    whatsappIntro: (name) =>
-      `Hola${name ? `, soy ${name}` : ""}. Acabo de hacer la evaluación gratis de Tu Viaje Legal 360 y quiero hablar con un asesor.`,
+    whatsappIntro: "Hola. Hice la evaluación B1/B2 y quiero hablar con un asesor.",
   },
 
   FOOTER_DISCLAIMER:
@@ -136,23 +106,6 @@ function chispas(x, y, cantidad = 12) {
     c.style.setProperty("--dy", `${Math.sin(angulo) * distancia}px`);
     document.body.appendChild(c);
     setTimeout(() => c.remove(), 700);
-  }
-}
-
-function confeti(cantidad) {
-  if (MENOS_MOVIMIENTO) return;
-  for (let i = 0; i < cantidad; i++) {
-    const c = document.createElement("span");
-    const dura = 2.2 + Math.random() * 1.8;
-    c.className = "confeti";
-    c.style.left = `${Math.random() * 100}vw`;
-    c.style.background = COLORES_FIESTA[i % COLORES_FIESTA.length];
-    c.style.animationDuration = `${dura}s`;
-    c.style.animationDelay = `${Math.random() * 0.6}s`;
-    c.style.setProperty("--dx", `${(Math.random() - 0.5) * 160}px`);
-    c.style.setProperty("--giro", `${360 + Math.random() * 720}deg`);
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), (dura + 0.8) * 1000);
   }
 }
 
@@ -252,12 +205,14 @@ function renderIntro() {
     <h1 class="intro-headline">${t.headline}</h1>
     <div class="intro-stat-card">${t.stat}</div>
     <p class="intro-sub">${t.sub}</p>
+    <p class="intro-sub">Tus respuestas se quedan en esta página a menos que decidas compartirlas al final.</p>
     <button class="btn-primary btn-estrella" id="startBtn">${t.ctaStart}</button>
   `;
   el.querySelector("#startBtn").addEventListener("click", () => {
     transitionTo(() => {
       state.step = "question";
       state.questionIndex = 0;
+      state.answers = {};
       state.flow = [...QUESTIONS];
     });
   });
@@ -274,7 +229,7 @@ function renderQuestion() {
   const currentAnswer = state.answers[q.id];
 
   el.innerHTML = `
-    <p class="question-pillar">${pillarLabel}</p>
+    <p class="question-pillar">Pregunta ${state.questionIndex + 1} de ${state.flow.length} · ${pillarLabel}</p>
     <h2 class="question-text">${q.text}</h2>
     ${q.type === "multi" ? '<p class="multi-hint">Puedes elegir varias opciones</p>' : ""}
     <div class="options-list" id="optionsList"></div>
@@ -296,6 +251,7 @@ function renderQuestion() {
     card.innerHTML = `<span>${opt.label}</span><span class="option-check">✓</span>`;
 
     card.addEventListener("click", (evento) => {
+      if (isTransitioning) return;
       const caja = card.getBoundingClientRect();
       chispas(evento.clientX || caja.left + caja.width / 2, evento.clientY || caja.top + caja.height / 2);
       if (q.type === "multi") {
@@ -357,14 +313,12 @@ function syncFollowUpsFor(question) {
   if (!rule) return;
 
   const existingIdx = state.flow.findIndex((q) => q.id === rule.question.id);
-  if (existingIdx !== -1) {
+  const answer = state.answers[question.id];
+  const matches = Array.isArray(answer) ? answer.some(rule.trigger) : rule.trigger(answer);
+  if (!matches && existingIdx !== -1) {
     state.flow.splice(existingIdx, 1);
     delete state.answers[rule.question.id];
-  }
-
-  const answer = state.answers[question.id];
-  const matches = Array.isArray(answer) ? answer.some((v) => rule.trigger(v)) : rule.trigger(answer);
-  if (matches) {
+  } else if (matches && existingIdx === -1) {
     const parentIdx = state.flow.findIndex((q) => q.id === question.id);
     state.flow.splice(parentIdx + 1, 0, rule.question);
   }
@@ -390,7 +344,7 @@ function renderNameCapture() {
     <h2 class="question-text">${t.headline}</h2>
     <p class="intro-sub" style="margin-bottom:20px;">${t.sub}</p>
     <label class="campo-etiqueta" for="nameInput">Tu nombre <span>(opcional)</span></label>
-    <input type="text" class="name-input" id="nameInput" placeholder="${t.placeholder}" value="${escapar(state.userName)}" autocomplete="name" maxlength="60" />
+    <input type="text" class="name-input" id="nameInput" placeholder="${t.placeholder}" value="${escapar(state.userName)}" autocomplete="off" maxlength="60" />
     <button class="btn-primary" id="nameContinueBtn">${t.ctaContinue}</button>
     <button class="skip-btn" id="nameSkipBtn">${t.ctaSkip}</button>
   `;
@@ -435,30 +389,42 @@ function renderRevisando() {
 }
 
 // ---------- Resultado ----------
+function recomendaciones(respuestas) {
+  const actividad = respuestas.q4_situacion;
+  const negacion = ["una_vez", "mas_de_una"].includes(respuestas.q10_negacion);
+  return {
+    laboral: actividad.includes("estudiante")
+      ? "Revisa tu calendario de clases y anota cuándo retomas los estudios."
+      : actividad.includes("no_trabajo")
+        ? "Describe tu rutina actual y anota qué compromisos retomarás al regresar."
+        : "Anota desde cuándo trabajas, tus tareas habituales y las fechas en que puedes ausentarte.",
+    familiar: respuestas.q7_hijos === "viajarian"
+      ? "Anota quién viajará con los menores y revisa las fechas del calendario escolar."
+      : respuestas.q9b_tiempo_familia
+        ? "Aclara a qué familiares visitarás, dónde te alojarás y cuánto durará la visita."
+        : "Anota quién viaja contigo y qué responsabilidades debes organizar durante tu ausencia.",
+    historial: negacion
+      ? "Localiza las comunicaciones de negativas anteriores y anota las fechas y los cambios desde entonces."
+      : respuestas.q11_viajes === "nunca"
+        ? "Prepara un itinerario tentativo con el motivo del viaje, las ciudades y la fecha de regreso."
+        : "Repasa tus viajes anteriores y contrasta las fechas de entrada y salida con tus registros.",
+  };
+}
+
 function renderResult() {
-  const result = computeResult(state.answers);
   const el = document.createElement("div");
   el.className = "screen";
   const t = TEXTOS.RESULT;
-
-  const pillarRows = Object.keys(PILLARS)
-    .map((key) => {
-      const pillar = PILLARS[key];
-      const score = result.pillarScores[key];
-      const max = result.pillarMax[key];
-      const tier = getPillarTier(score, max);
-      return `
-        <div class="pillar-row pillar-summary ${tier}">
-          <div class="pillar-row-label"><span>${pillar.label}</span><span>${tier === "fuerte" ? "Claro" : "Por revisar"}</span></div>
-          <p class="pillar-tier-note ${tier}">${t.pillarTierNote[tier]}</p>
-        </div>
-      `;
-    })
+  const pillarRows = Object.entries(recomendaciones(state.answers))
+    .map(([key, consejo]) => `
+      <div class="pillar-row pillar-summary">
+        <div class="pillar-row-label">${PILLARS[key].label}</div>
+        <p class="pillar-tier-note">${consejo}</p>
+      </div>`)
     .join("");
 
-  const expresion = { fuerte: "feliz", medio: "guino", riesgo: "pensando" }[result.band] || "feliz";
   el.innerHTML = `
-    <div class="resultado-avion av-entrando"><div class="av-flotando">${Avioncito.conEstela({ expresion })}</div></div>
+    <div class="resultado-avion av-entrando"><div class="av-flotando">${Avioncito.conEstela({ expresion: "feliz" })}</div></div>
     <article class="pase">
       <div class="pase-cabeza"><strong>Pase de evaluación</strong><span>Tu Viaje Legal 360</span></div>
       <div class="pase-datos">
@@ -469,41 +435,45 @@ function renderResult() {
       </div>
       <div class="pase-corte" aria-hidden="true"><i></i><i></i></div>
       <div class="pase-cuerpo">
-        <h2 class="result-band ${result.band}">${t.bandLabels[result.band]}</h2>
-        <p class="result-tagline">${t.bandTaglines[result.band]}</p>
+        <h2 class="result-band">Qué preparar para tu consulta</h2>
+        <p class="result-tagline">Estas sugerencias se basan en tus respuestas. No predicen la decisión consular.</p>
         <div class="pillars-chart">${pillarRows}</div>
-        <div class="risk-card">${t.nextStep}</div>
       </div>
     </article>
     <div class="result-actions">
-      ${MODO_WHATSAPP
-        ? `<button class="btn-primary" id="whatsappBtn">${t.ctaWhatsappPrincipal}</button>`
-        : `<button class="btn-primary" id="agendarBtn">${t.ctaAgendar}</button>
-      <button class="btn-secundario-quiz" id="whatsappBtn">${t.ctaWhatsapp}</button>`}
+      <label class="quiz-permiso">
+        <input type="checkbox" id="compartirPerfil" autocomplete="off">
+        Autorizo compartir mis respuestas, resultado y nombre opcional con el equipo.
+        Al agendar se adjuntarán a mi solicitud. Al abrir WhatsApp se registrarán
+        aunque no envíe el mensaje. El chat solo incluirá la referencia del test.
+      </label>
+      <button class="btn-primary" id="agendarBtn">${t.ctaAgendar}</button>
+      <button class="btn-secundario-quiz" id="whatsappBtn">${t.ctaWhatsapp}</button>
       <button class="share-btn" id="shareBtn">${t.ctaShare}</button>
     </div>
   `;
 
-  el.querySelector("#agendarBtn")?.addEventListener("click", () => irAAgendar(result));
-  el.querySelector("#whatsappBtn").addEventListener("click", () => openWhatsapp(result));
+  const permiso = el.querySelector("#compartirPerfil");
+  el.querySelector("#agendarBtn").addEventListener("click", () => irAAgendar(permiso.checked));
+  el.querySelector("#whatsappBtn").addEventListener("click", () => openWhatsapp(permiso.checked));
   el.querySelector("#shareBtn").addEventListener("click", shareTest);
-
-  // Fiesta al llegar: más confeti mientras mejor salió.
-  const cantidad = { fuerte: 90, medio: 45, riesgo: 0 }[result.band] || 0;
-  if (cantidad) setTimeout(() => confeti(cantidad), 500);
-
   return el;
 }
 
-// CTA principal: el resultado viaja pegado a la cita para que la consultora
-// vea el perfil del cliente antes de aceptar el caso.
-function irAAgendar(result) {
-  const codigo = `${encodeResultForWhatsapp(result)} r=${encodeAnswersForAdvisor(state.answers)}`;
+function codigoPerfil() {
+  return `${encodeResultForWhatsapp(computeResult(state.answers))} r=${encodeAnswersForAdvisor(state.answers)}`;
+}
+
+function irAAgendar(compartir) {
   try {
-    sessionStorage.setItem("perfil_quiz_pendiente", codigo);
-    sessionStorage.setItem("nombre_quiz_pendiente", state.userName || "");
-  } catch (e) {
-    // El recorrido sigue funcionando aunque el navegador bloquee sessionStorage.
+    sessionStorage.removeItem("perfil_quiz_pendiente");
+    sessionStorage.removeItem("nombre_quiz_pendiente");
+    if (compartir) {
+      sessionStorage.setItem("perfil_quiz_pendiente", codigoPerfil());
+      sessionStorage.setItem("nombre_quiz_pendiente", state.userName);
+    }
+  } catch {
+    // La agenda funciona también sin almacenamiento local.
   }
   const params = new URLSearchParams();
   params.set("servicio", "orientacion");
@@ -514,30 +484,7 @@ function irAAgendar(result) {
   window.location.href = `agendar.html?${params.toString()}`;
 }
 
-// El cliente ve su resultado en palabras (lo mismo que mostró la pantalla);
-// el código compacto va al final solo para la asesora.
-function mensajeWhatsappDelResultado(result) {
-  const t = TEXTOS.RESULT;
-  const areas = Object.keys(PILLARS).map((key) => {
-    const tier = getPillarTier(result.pillarScores[key], result.pillarMax[key]);
-    return `• ${PILLARS[key].label}: ${tier === "fuerte" ? "Claro" : "Por revisar"}`;
-  });
-  return [
-    t.whatsappIntro(state.userName),
-    "",
-    `Mi resultado: ${t.bandLabels[result.band]}`,
-    ...areas,
-    "",
-    `Referencia #${state.caseNumber}`,
-    `Detalle para el asesor: ${ENLACE_PANEL}?perfil=${encodeURIComponent(encodeResultForWhatsapp(result))}&r=${encodeAnswersForAdvisor(state.answers)}`,
-  ].join("\n");
-}
-
-// Quien toca "Hablar con un asesor por WhatsApp" queda en la pestaña "Tests" del
-// panel (los que solo hicieron el test por curiosidad no se guardan). No espera
-// respuesta: WhatsApp se abre igual aunque falle. En el sitio público la
-// conexión viene en REGISTRO_TEST_URL/KEY (la agrega publicar-demo.yml).
-function registrarTest(result) {
+function registrarTest() {
   const destino = typeof REGISTRO_TEST_URL !== "undefined"
     ? { url: REGISTRO_TEST_URL, key: REGISTRO_TEST_KEY }
     : typeof DEMO_PUBLICA === "undefined" && typeof SUPABASE_URL !== "undefined"
@@ -552,7 +499,7 @@ function registrarTest(result) {
       body: JSON.stringify({
         p_referencia: String(state.caseNumber || ""),
         p_nombre: state.userName || null,
-        p_codigo: `${encodeResultForWhatsapp(result)} r=${encodeAnswersForAdvisor(state.answers)}`,
+        p_codigo: codigoPerfil(),
       }),
     }).catch(() => {});
   } catch (e) {
@@ -560,11 +507,14 @@ function registrarTest(result) {
   }
 }
 
-function openWhatsapp(result) {
-  registrarTest(result);
-  const message = mensajeWhatsappDelResultado(result);
+function openWhatsapp(compartir) {
+  let message = TEXTOS.RESULT.whatsappIntro;
+  if (compartir) {
+    registrarTest();
+    message += ` Referencia #${state.caseNumber}`;
+  }
   const url = `https://wa.me/${TEXTOS.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-  window.open(url, "_blank");
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 async function shareTest() {
@@ -572,7 +522,7 @@ async function shareTest() {
   const shareData = {
     title: TEXTOS.BRAND_NAME,
     text: t.shareText,
-    url: window.location.href,
+    url: new URL("evaluacion.html", window.location.href).href,
   };
 
   if (navigator.share) {
@@ -583,10 +533,10 @@ async function shareTest() {
     }
   } else {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(shareData.url);
       alert("Link copiado. ¡Compártelo!");
     } catch (e) {
-      alert(window.location.href);
+      alert(shareData.url);
     }
   }
 }
