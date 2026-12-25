@@ -312,6 +312,23 @@ body.quiz-cielo .option-card:nth-child(n + 6) { animation-delay: 0.25s; }
 .revisando p span:nth-child(3) { animation-delay: 0.4s; }
 @keyframes puntitos { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
 
+/* Cargando el resultado: porcentaje, barra y pasos; al final ¡puf! */
+.revisando-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.revisando .revisando-titulo { margin: 14px 0 0; font-size: 20px; font-weight: 800; }
+.revisando-barra { width: min(280px, 80%); height: 10px; margin: 14px auto 0; border-radius: 999px; background: rgba(255, 255, 255, 0.18); overflow: hidden; }
+.revisando-barra i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7ef0ff, #a78bff, #ff8fd2); box-shadow: 0 0 12px rgba(126, 240, 255, 0.7); }
+.revisando .revisando-paso { margin: 12px 0 0; font-size: 15px; font-weight: 600; opacity: 0.9; min-height: 1.4em; }
+.revisando-paso.cambia { animation: paso-entra 0.35s ease both; }
+@keyframes paso-entra { from { transform: translateY(8px); } to { transform: none; } }
+.revisando-pista::after { content: ""; position: absolute; inset: 40%; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; }
+.revisando.puf .revisando-pista::after { animation: puf-destello 0.42s ease-out forwards; }
+.revisando.puf .revisando-giro, .revisando.puf .revisando-pct { animation: puf-sale 0.3s ease-in forwards; }
+.revisando.puf .revisando-titulo, .revisando.puf .revisando-barra, .revisando.puf .revisando-paso { transition: opacity 0.25s; opacity: 0; }
+@keyframes puf-destello { 0% { opacity: 0.95; transform: scale(0.2); } 100% { opacity: 0; transform: scale(3.4); } }
+@keyframes puf-sale { to { opacity: 0; transform: scale(0.4); } }
+body.quiz-cielo .screen.resultado-sale { animation: resultado-puf 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+@keyframes resultado-puf { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+
 /* ---------- resultado: pase de abordaje ---------- */
 
 .resultado-avion { width: 190px; margin: 0 auto -18px; position: relative; z-index: 2; }
@@ -432,7 +449,8 @@ body.quiz-cielo .pase .pillar-tier-note { font-size: 15px; line-height: 1.45; }
   .av-helice, .av-ojo, .avion-estela, .av-flotando, .av-entrando,
   .cielo::before, .cielo::after, .estrella, .nube, .globo,
   body.quiz-cielo .screen, body.quiz-cielo .option-card, .revisando-giro,
-  .pase, body.quiz-cielo .pase .pillar-summary, .progreso-avion.saltando { animation: none !important; }
+  .pase, body.quiz-cielo .pase .pillar-summary, .progreso-avion.saltando,
+  body.quiz-cielo .screen.resultado-sale { animation: none !important; }
   .chispa, .confeti { display: none; }
   .nube { display: none; }
 }

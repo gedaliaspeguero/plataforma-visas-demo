@@ -20,6 +20,22 @@ const TEXTOS = {
   },
 
   RESULT: {
+    pillarTierNote: {
+      fuerte: "La información que diste en esta área está bastante clara.",
+      medio: "Hay información de esta área que conviene revisar.",
+      riesgo: "Esta área merece una revisión cuidadosa antes de avanzar.",
+    },
+    bandLabels: {
+      fuerte: "Tienes una buena base para orientarte",
+      medio: "Hay varios puntos que conviene aclarar",
+      riesgo: "Conviene revisar tu situación antes de avanzar",
+    },
+    bandTaglines: {
+      fuerte: "Tus respuestas permiten identificar un punto de partida. Un asesor puede confirmar qué aplica realmente a tu caso.",
+      medio: "Tus respuestas dejan algunas áreas abiertas. Revisarlas antes de solicitar puede ayudarte a tomar mejores decisiones.",
+      riesgo: "Tus respuestas necesitan contexto profesional antes de decidir el siguiente paso o pagar tasas oficiales.",
+    },
+    nextStep: "Es una orientación, no predice la decisión del consulado. Un asesor puede revisar contigo estas áreas.",
     ctaAgendar: "Agendar mi consulta con un experto",
     ctaWhatsapp: "Hablar con un asesor por WhatsApp",
     ctaShare: "Compartir este test",
@@ -106,6 +122,24 @@ function chispas(x, y, cantidad = 12) {
     c.style.setProperty("--dy", `${Math.sin(angulo) * distancia}px`);
     document.body.appendChild(c);
     setTimeout(() => c.remove(), 700);
+  }
+}
+
+// Confeti al llegar al resultado (más mientras mejor salió).
+function confeti(cantidad) {
+  if (MENOS_MOVIMIENTO) return;
+  for (let i = 0; i < cantidad; i++) {
+    const c = document.createElement("span");
+    const dura = 2.2 + Math.random() * 1.8;
+    c.className = "confeti";
+    c.style.left = `${Math.random() * 100}vw`;
+    c.style.background = COLORES_FIESTA[i % COLORES_FIESTA.length];
+    c.style.animationDuration = `${dura}s`;
+    c.style.animationDelay = `${Math.random() * 0.6}s`;
+    c.style.setProperty("--dx", `${(Math.random() - 0.5) * 160}px`);
+    c.style.setProperty("--giro", `${360 + Math.random() * 720}deg`);
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), (dura + 0.8) * 1000);
   }
 }
 
@@ -362,18 +396,20 @@ function renderNameCapture() {
   return el;
 }
 
-// ---------- Revisando: el avioncito da una vuelta mientras "calcula" ----------
+// ---------- Cargando: barra que se llena, pasos que cambian y ¡puf! ----------
+const PASOS_CARGANDO = [
+  "Revisando tu trabajo y tus estudios",
+  "Revisando tus lazos familiares",
+  "Revisando tus viajes",
+  "Preparando tu resultado",
+];
+const DURACION_CARGANDO = 3600;
+
 function irAlResultado() {
   transitionTo(() => {
     ensureCaseNumber();
     state.step = MENOS_MOVIMIENTO ? "result" : "revisando";
   });
-  if (MENOS_MOVIMIENTO) return;
-  setTimeout(() => {
-    if (state.step !== "revisando") return;
-    state.step = "result";
-    render();
-  }, 2100);
 }
 
 function renderRevisando() {
@@ -382,9 +418,44 @@ function renderRevisando() {
   el.innerHTML = `
     <div class="revisando-pista" aria-hidden="true">
       <div class="revisando-giro">${Avioncito.conEstela({ expresion: "pensando", halo: false })}</div>
+      <b class="revisando-pct">0%</b>
     </div>
-    <p role="status">Revisando tus respuestas<span>.</span><span>.</span><span>.</span></p>
+    <p class="revisando-titulo">Cargando tu resultado</p>
+    <div class="revisando-barra" aria-hidden="true"><i></i></div>
+    <p class="revisando-paso" role="status">${PASOS_CARGANDO[0]}<span>.</span><span>.</span><span>.</span></p>
   `;
+  const pct = el.querySelector(".revisando-pct");
+  const barra = el.querySelector(".revisando-barra i");
+  const paso = el.querySelector(".revisando-paso");
+  const inicio = performance.now();
+  let pasoActual = 0;
+  const tic = (ahora) => {
+    if (state.step !== "revisando" || !document.body.contains(el)) return;
+    const x = Math.min(1, (ahora - inicio) / DURACION_CARGANDO);
+    // Arranca rápido, se frena al final (como una carga de verdad).
+    const v = Math.round((1 - Math.pow(1 - x, 2.2)) * 100);
+    pct.textContent = `${v}%`;
+    barra.style.width = `${v}%`;
+    const n = Math.min(PASOS_CARGANDO.length - 1, Math.floor(x * PASOS_CARGANDO.length));
+    if (n !== pasoActual) {
+      pasoActual = n;
+      paso.classList.remove("cambia");
+      void paso.offsetWidth;
+      paso.classList.add("cambia");
+      paso.innerHTML = `${PASOS_CARGANDO[n]}<span>.</span><span>.</span><span>.</span>`;
+    }
+    if (x < 1) return requestAnimationFrame(tic);
+    // ¡Puf! destello, chispas y sale el resultado.
+    el.classList.add("puf");
+    const caja = el.querySelector(".revisando-pista").getBoundingClientRect();
+    chispas(caja.left + caja.width / 2, caja.top + caja.height / 2, 24);
+    setTimeout(() => {
+      if (state.step !== "revisando") return;
+      state.step = "result";
+      render();
+    }, 420);
+  };
+  requestAnimationFrame(tic);
   return el;
 }
 
@@ -412,19 +483,25 @@ function recomendaciones(respuestas) {
 }
 
 function renderResult() {
+  const result = computeResult(state.answers);
   const el = document.createElement("div");
-  el.className = "screen";
+  el.className = "screen resultado-sale";
   const t = TEXTOS.RESULT;
-  const pillarRows = Object.entries(recomendaciones(state.answers))
-    .map(([key, consejo]) => `
-      <div class="pillar-row pillar-summary">
-        <div class="pillar-row-label">${PILLARS[key].label}</div>
-        <p class="pillar-tier-note">${consejo}</p>
-      </div>`)
+  const consejos = recomendaciones(state.answers);
+  const pillarRows = Object.keys(PILLARS)
+    .map((key) => {
+      const tier = getPillarTier(result.pillarScores[key], result.pillarMax[key]);
+      return `
+      <div class="pillar-row pillar-summary ${tier}">
+        <div class="pillar-row-label"><span>${PILLARS[key].label}</span><span>${tier === "fuerte" ? "Claro" : "Por revisar"}</span></div>
+        <p class="pillar-tier-note ${tier}">${tier === "fuerte" ? t.pillarTierNote.fuerte : consejos[key] || t.pillarTierNote[tier]}</p>
+      </div>`;
+    })
     .join("");
+  const expresion = { fuerte: "feliz", medio: "guino", riesgo: "pensando" }[result.band] || "feliz";
 
   el.innerHTML = `
-    <div class="resultado-avion av-entrando"><div class="av-flotando">${Avioncito.conEstela({ expresion: "feliz" })}</div></div>
+    <div class="resultado-avion av-entrando"><div class="av-flotando">${Avioncito.conEstela({ expresion })}</div></div>
     <article class="pase">
       <div class="pase-cabeza"><strong>Pase de evaluación</strong><span>Tu Viaje Legal 360</span></div>
       <div class="pase-datos">
@@ -435,9 +512,10 @@ function renderResult() {
       </div>
       <div class="pase-corte" aria-hidden="true"><i></i><i></i></div>
       <div class="pase-cuerpo">
-        <h2 class="result-band">Qué preparar para tu consulta</h2>
-        <p class="result-tagline">Estas sugerencias se basan en tus respuestas. No predicen la decisión consular.</p>
+        <h2 class="result-band ${result.band}">${t.bandLabels[result.band]}</h2>
+        <p class="result-tagline">${t.bandTaglines[result.band]}</p>
         <div class="pillars-chart">${pillarRows}</div>
+        <div class="risk-card">${t.nextStep}</div>
       </div>
     </article>
     <div class="result-actions">
@@ -457,6 +535,9 @@ function renderResult() {
   el.querySelector("#agendarBtn").addEventListener("click", () => irAAgendar(permiso.checked));
   el.querySelector("#whatsappBtn").addEventListener("click", () => openWhatsapp(permiso.checked));
   el.querySelector("#shareBtn").addEventListener("click", shareTest);
+
+  const cantidad = { fuerte: 90, medio: 45, riesgo: 0 }[result.band] || 0;
+  if (cantidad) setTimeout(() => confeti(cantidad), 350);
   return el;
 }
 
@@ -511,7 +592,7 @@ function openWhatsapp(compartir) {
   let message = TEXTOS.RESULT.whatsappIntro;
   if (compartir) {
     registrarTest();
-    message += ` Referencia #${state.caseNumber}`;
+    message += ` Mi resultado: ${TEXTOS.RESULT.bandLabels[computeResult(state.answers).band]}. Referencia #${state.caseNumber}`;
   }
   const url = `https://wa.me/${TEXTOS.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank", "noopener,noreferrer");
