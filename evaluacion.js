@@ -456,6 +456,12 @@ function renderRevisando() {
     }, 420);
   };
   requestAnimationFrame(tic);
+  // Seguro: si el navegador frena la animación, el resultado sale igual.
+  setTimeout(() => {
+    if (state.step !== "revisando" || !document.body.contains(el)) return;
+    state.step = "result";
+    render();
+  }, DURACION_CARGANDO + 1200);
   return el;
 }
 
@@ -521,10 +527,10 @@ function renderResult() {
     <div class="result-actions">
       <label class="quiz-permiso">
         <input type="checkbox" id="compartirPerfil" autocomplete="off">
-        Autorizo compartir mis respuestas, resultado y nombre opcional con el equipo.
-        Al agendar se adjuntarán a mi solicitud. Al abrir WhatsApp se registrarán
-        aunque no envíe el mensaje. El chat solo incluirá la referencia del test.
+        Enviar mi resultado, mis respuestas y mi nombre al equipo.
+        Se envían al marcar esta casilla.
       </label>
+      <p class="quiz-envio" id="envioEstado" role="status" hidden></p>
       <button class="btn-primary" id="agendarBtn">${t.ctaAgendar}</button>
       <button class="btn-secundario-quiz" id="whatsappBtn">${t.ctaWhatsapp}</button>
       <button class="share-btn" id="shareBtn">${t.ctaShare}</button>
@@ -532,6 +538,22 @@ function renderResult() {
   `;
 
   const permiso = el.querySelector("#compartirPerfil");
+  // Marcar la casilla ya envía el test: no depende de tocar otro botón.
+  const envio = el.querySelector("#envioEstado");
+  permiso.addEventListener("change", async () => {
+    if (!permiso.checked || state.testEnviado) return;
+    permiso.disabled = true;
+    envio.hidden = false;
+    envio.textContent = "Enviando…";
+    const ok = await registrarTest();
+    if (ok) {
+      envio.textContent = `✓ Listo, el equipo ya tiene tu resultado. Tu referencia es #${state.caseNumber}.`;
+      return; // ya se envió: la casilla queda marcada
+    }
+    permiso.disabled = false;
+    permiso.checked = false;
+    envio.textContent = "No se pudo enviar. Revisa tu internet y marca la casilla otra vez.";
+  });
   el.querySelector("#agendarBtn").addEventListener("click", () => irAAgendar(permiso.checked));
   el.querySelector("#whatsappBtn").addEventListener("click", () => openWhatsapp(permiso.checked));
   el.querySelector("#shareBtn").addEventListener("click", shareTest);
@@ -565,15 +587,16 @@ function irAAgendar(compartir) {
   window.location.href = `agendar.html?${params.toString()}`;
 }
 
-function registrarTest() {
+// Devuelve true solo si el servidor confirmó que lo guardó.
+async function registrarTest() {
   const destino = typeof REGISTRO_TEST_URL !== "undefined"
     ? { url: REGISTRO_TEST_URL, key: REGISTRO_TEST_KEY }
     : typeof DEMO_PUBLICA === "undefined" && typeof SUPABASE_URL !== "undefined"
       ? { url: SUPABASE_URL, key: SUPABASE_ANON_KEY }
       : null;
-  if (!destino) return;
+  if (!destino) return false;
   try {
-    fetch(`${destino.url}/rest/v1/rpc/visas_registrar_test`, {
+    const respuesta = await fetch(`${destino.url}/rest/v1/rpc/visas_registrar_test`, {
       method: "POST",
       keepalive: true,
       headers: { "Content-Type": "application/json", apikey: destino.key, Authorization: `Bearer ${destino.key}` },
@@ -582,16 +605,18 @@ function registrarTest() {
         p_nombre: state.userName || null,
         p_codigo: codigoPerfil(),
       }),
-    }).catch(() => {});
+    });
+    const datos = await respuesta.json();
+    state.testEnviado = respuesta.ok && datos?.ok === true;
   } catch (e) {
-    // Sin registro el chat sigue funcionando.
+    state.testEnviado = false; // Sin registro el chat sigue funcionando.
   }
+  return state.testEnviado;
 }
 
 function openWhatsapp(compartir) {
   let message = TEXTOS.RESULT.whatsappIntro;
   if (compartir) {
-    registrarTest();
     message += ` Mi resultado: ${TEXTOS.RESULT.bandLabels[computeResult(state.answers).band]}. Referencia #${state.caseNumber}`;
   }
   const url = `https://wa.me/${TEXTOS.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;

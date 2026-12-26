@@ -256,8 +256,8 @@ body.quiz-cielo .option-card.selected {
 body.quiz-cielo .screen { animation: pantalla-llega 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 body.quiz-cielo .screen.exiting { opacity: 0; transform: translateX(-30px); transition: all 0.15s ease; }
 @keyframes pantalla-llega {
-  from { opacity: 0; transform: translateX(34px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateX(34px); }
+  to { transform: none; }
 }
 body.quiz-cielo .option-card { animation: tarjeta-llega 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 body.quiz-cielo .option-card:nth-child(2) { animation-delay: 0.05s; }
@@ -266,8 +266,8 @@ body.quiz-cielo .option-card:nth-child(4) { animation-delay: 0.15s; }
 body.quiz-cielo .option-card:nth-child(5) { animation-delay: 0.2s; }
 body.quiz-cielo .option-card:nth-child(n + 6) { animation-delay: 0.25s; }
 @keyframes tarjeta-llega {
-  from { opacity: 0; transform: translateY(14px) scale(0.97); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(14px) scale(0.97); }
+  to { transform: none; }
 }
 
 /* Chispitas al tocar una respuesta. */
@@ -327,7 +327,8 @@ body.quiz-cielo .option-card:nth-child(n + 6) { animation-delay: 0.25s; }
 @keyframes puf-destello { 0% { opacity: 0.95; transform: scale(0.2); } 100% { opacity: 0; transform: scale(3.4); } }
 @keyframes puf-sale { to { opacity: 0; transform: scale(0.4); } }
 body.quiz-cielo .screen.resultado-sale { animation: resultado-puf 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
-@keyframes resultado-puf { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+/* Sin opacity: si el teléfono congela las animaciones, el resultado igual se ve. */
+@keyframes resultado-puf { from { transform: scale(0.82); } to { transform: none; } }
 
 /* ---------- resultado: pase de abordaje ---------- */
 
@@ -343,8 +344,8 @@ body.quiz-cielo .screen.resultado-sale { animation: resultado-puf 0.55s cubic-be
   animation: pase-sale 0.7s 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
 }
 @keyframes pase-sale {
-  from { opacity: 0; transform: translateY(40px) rotate(-2deg) scale(0.96); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(40px) rotate(-2deg) scale(0.96); }
+  to { transform: none; }
 }
 
 .pase-cabeza {
@@ -415,6 +416,7 @@ body.quiz-cielo .quiz-permiso {
   cursor: pointer;
   padding: 8px 0;
 }
+body.quiz-cielo .quiz-envio { margin: 0 0 14px; font-size: 15px; font-weight: 700; color: #fff; }
 body.quiz-cielo .quiz-permiso input {
   width: 20px;
   height: 20px;
