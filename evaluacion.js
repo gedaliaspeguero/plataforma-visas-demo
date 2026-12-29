@@ -14,6 +14,7 @@ const TEXTOS = {
   NAME_CAPTURE: {
     headline: "¿Cómo te llamas?",
     sub: "Puedes usar un apodo o dejarlo en blanco.",
+    aviso: "Tu nombre le llega a nuestro equipo junto con tu resultado.",
     placeholder: "Tu nombre",
     ctaContinue: "Continuar",
     ctaSkip: "Saltar este paso",
@@ -239,7 +240,7 @@ function renderIntro() {
     <h1 class="intro-headline">${t.headline}</h1>
     <div class="intro-stat-card">${t.stat}</div>
     <p class="intro-sub">${t.sub}</p>
-    <p class="intro-sub">Tus respuestas se quedan en esta página a menos que decidas compartirlas al final.</p>
+    <p class="intro-sub">Al terminar, nuestro equipo recibe tu resultado y tus respuestas. Se borran a los 30 días.</p>
     <button class="btn-primary btn-estrella" id="startBtn">${t.ctaStart}</button>
   `;
   el.querySelector("#startBtn").addEventListener("click", () => {
@@ -379,6 +380,7 @@ function renderNameCapture() {
     <p class="intro-sub" style="margin-bottom:20px;">${t.sub}</p>
     <label class="campo-etiqueta" for="nameInput">Tu nombre <span>(opcional)</span></label>
     <input type="text" class="name-input" id="nameInput" placeholder="${t.placeholder}" value="${escapar(state.userName)}" autocomplete="off" maxlength="60" />
+    <p class="quiz-aviso">${t.aviso}</p>
     <button class="btn-primary" id="nameContinueBtn">${t.ctaContinue}</button>
     <button class="skip-btn" id="nameSkipBtn">${t.ctaSkip}</button>
   `;
@@ -408,6 +410,7 @@ const DURACION_CARGANDO = 3600;
 function irAlResultado() {
   transitionTo(() => {
     ensureCaseNumber();
+    enviarTest();
     state.step = MENOS_MOVIMIENTO ? "result" : "revisando";
   });
 }
@@ -525,11 +528,6 @@ function renderResult() {
       </div>
     </article>
     <div class="result-actions">
-      <label class="quiz-permiso">
-        <input type="checkbox" id="compartirPerfil" autocomplete="off">
-        Enviar mi resultado, mis respuestas y mi nombre al equipo.
-        Se envían al marcar esta casilla.
-      </label>
       <p class="quiz-envio" id="envioEstado" role="status" hidden></p>
       <button class="btn-primary" id="agendarBtn">${t.ctaAgendar}</button>
       <button class="btn-secundario-quiz" id="whatsappBtn">${t.ctaWhatsapp}</button>
@@ -537,25 +535,9 @@ function renderResult() {
     </div>
   `;
 
-  const permiso = el.querySelector("#compartirPerfil");
-  // Marcar la casilla ya envía el test: no depende de tocar otro botón.
-  const envio = el.querySelector("#envioEstado");
-  permiso.addEventListener("change", async () => {
-    if (!permiso.checked || state.testEnviado) return;
-    permiso.disabled = true;
-    envio.hidden = false;
-    envio.textContent = "Enviando…";
-    const ok = await registrarTest();
-    if (ok) {
-      envio.textContent = `✓ Listo, el equipo ya tiene tu resultado. Tu referencia es #${state.caseNumber}.`;
-      return; // ya se envió: la casilla queda marcada
-    }
-    permiso.disabled = false;
-    permiso.checked = false;
-    envio.textContent = "No se pudo enviar. Revisa tu internet y marca la casilla otra vez.";
-  });
-  el.querySelector("#agendarBtn").addEventListener("click", () => irAAgendar(permiso.checked));
-  el.querySelector("#whatsappBtn").addEventListener("click", () => openWhatsapp(permiso.checked));
+  mostrarEnvio(el.querySelector("#envioEstado"));
+  el.querySelector("#agendarBtn").addEventListener("click", irAAgendar);
+  el.querySelector("#whatsappBtn").addEventListener("click", openWhatsapp);
   el.querySelector("#shareBtn").addEventListener("click", shareTest);
 
   const cantidad = { fuerte: 90, medio: 45, riesgo: 0 }[result.band] || 0;
@@ -567,14 +549,10 @@ function codigoPerfil() {
   return `${encodeResultForWhatsapp(computeResult(state.answers))} r=${encodeAnswersForAdvisor(state.answers)}`;
 }
 
-function irAAgendar(compartir) {
+function irAAgendar() {
   try {
-    sessionStorage.removeItem("perfil_quiz_pendiente");
-    sessionStorage.removeItem("nombre_quiz_pendiente");
-    if (compartir) {
-      sessionStorage.setItem("perfil_quiz_pendiente", codigoPerfil());
-      sessionStorage.setItem("nombre_quiz_pendiente", state.userName);
-    }
+    sessionStorage.setItem("perfil_quiz_pendiente", codigoPerfil());
+    sessionStorage.setItem("nombre_quiz_pendiente", state.userName);
   } catch {
     // La agenda funciona también sin almacenamiento local.
   }
@@ -585,6 +563,35 @@ function irAAgendar(compartir) {
   params.set("caso", "b1-b2");
   params.set("origen", "evaluacion");
   window.location.href = `agendar.html?${params.toString()}`;
+}
+
+// Todo test terminado se registra solo (decisión de Gedalías, 29 dic 2026):
+// mucha gente saca una captura y no toca nada más. Se envía mientras sale la
+// pantalla de carga; si falla, reintenta y vuelve a probar al volver el internet.
+const ESPERAS_ENVIO = [0, 2000, 6000, 15000];
+let envioEnCurso = false;
+
+async function enviarTest() {
+  if (envioEnCurso) return;
+  envioEnCurso = true;
+  state.testEnviado = false;
+  for (const espera of ESPERAS_ENVIO) {
+    if (espera) await new Promise((r) => setTimeout(r, espera));
+    if (await registrarTest()) break;
+  }
+  envioEnCurso = false;
+  mostrarEnvio(document.getElementById("envioEstado"));
+}
+
+window.addEventListener("online", () => {
+  if (state.step === "result" && !state.testEnviado) enviarTest();
+});
+
+// Solo dice que llegó cuando el servidor lo confirmó.
+function mostrarEnvio(linea) {
+  if (!linea) return;
+  linea.hidden = !state.testEnviado;
+  linea.textContent = state.testEnviado ? `✓ El equipo ya tiene tu resultado. Tu referencia es #${state.caseNumber}.` : "";
 }
 
 // Devuelve true solo si el servidor confirmó que lo guardó.
@@ -614,11 +621,9 @@ async function registrarTest() {
   return state.testEnviado;
 }
 
-function openWhatsapp(compartir) {
+function openWhatsapp() {
   let message = TEXTOS.RESULT.whatsappIntro;
-  if (compartir) {
-    message += ` Mi resultado: ${TEXTOS.RESULT.bandLabels[computeResult(state.answers).band]}. Referencia #${state.caseNumber}`;
-  }
+  message += ` Mi resultado: ${TEXTOS.RESULT.bandLabels[computeResult(state.answers).band]}. Referencia #${state.caseNumber}`;
   const url = `https://wa.me/${TEXTOS.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
   window.open(url, "_blank", "noopener,noreferrer");
 }
