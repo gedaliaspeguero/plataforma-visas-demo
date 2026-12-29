@@ -1852,3 +1852,20 @@ details.exps-grupo[open] > summary::before { transform: rotate(90deg); }
 .fin-resta b { color: var(--text-muted); font-weight: 600; }
 .fin-total span, .fin-total b { font-weight: 800; color: #1c2149; }
 .fin-nota { margin: 8px 2px 8px; font-size: 13px; color: var(--text-muted); }
+.fin-pago small, .fin-reparto summary small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-muted); }
+.fin-derecha { flex: none; text-align: right; }
+.fin-derecha em { display: block; width: fit-content; margin: 4px 0 0 auto; padding: 2px 9px; border-radius: 999px; font-style: normal; font-size: 12px; font-weight: 700; }
+.fin-ya { background: #e5f4ea; color: #1d6b39; }
+.fin-falta { background: #fdf0e6; color: #8a4b12; }
+.fin-separa, .fin-reparto { margin-top: 10px; }
+.fin-raya { border-top: 2px solid var(--border); }
+.fin-vista .fact-total-grande .fin-usd { margin-top: 4px; font-size: 22px; }
+.fin-usd i { font-style: normal; font-size: 16px; font-weight: 600; opacity: 0.85; }
+.fin-usd + span { margin-top: 4px; }
+.fin-bloque .fin-fila > b, .fin-derecha > b { text-align: right; }
+.fin-fila > b small, .fin-derecha > b small { display: block; font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.fin-marcar { width: 100%; margin-top: 12px; }
+.fin-reparto summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 0; cursor: pointer; list-style: none; }
+.fin-reparto summary::-webkit-details-marker { display: none; }
+.fin-deshacer { margin: 10px 0 12px; }
+.fin-mes { margin-top: 28px; }
